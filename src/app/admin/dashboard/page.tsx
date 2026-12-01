@@ -104,7 +104,8 @@ export default async function DashboardPage({ searchParams }: PageProps) {
   const kpis = withDelta(currKPIs, prevKPIs);
 
   const labels = Object.fromEntries(destinations.map((d) => [d.slug, d.shortLabel]));
-  const byDay = groupByDay(reservations);
+  const byDay = groupByDay(reservations, "start");
+  const byCreatedDay = groupByDay(reservations, "created", { from, to });
   const byDest = groupByDestination(reservations, labels);
 
   // Lista de reservas del período: fecha/hora de creación en hora argentina.
@@ -123,6 +124,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
     <DashboardView
       kpis={kpis}
       byDay={byDay}
+      byCreatedDay={byCreatedDay}
       byDest={byDest}
       destinations={destinations.map((d) => ({ slug: d.slug, label: d.shortLabel }))}
       from={from.toISOString().slice(0, 10)}
