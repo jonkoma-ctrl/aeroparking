@@ -1,14 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
-import { getSiteSettings } from "@/lib/site-settings";
 import {
   buildReminderEmail,
   getReminderEmailSubject,
   buildWelcomeBackEmail,
   getWelcomeBackEmailSubject,
-  buildReviewRequestEmail,
-  getReviewRequestEmailSubject,
 } from "@/lib/email-templates";
 import { manageReservationPath } from "@/lib/reservation-access";
 
@@ -16,10 +13,10 @@ import { manageReservationPath } from "@/lib/reservation-access";
  * GET /api/cron/daily-emails
  *
  * Cron job diario disparado por Vercel Cron Jobs (ver vercel.json).
- * Cubre los 3 mails programados al cliente:
+ * Cubre 2 mails programados al cliente:
  * - Recordatorio 24hs antes (reservas que ingresan mañana)
  * - Bienvenida post-retiro (reservas que retiraron ayer)
- * - Pedido de reseña (reservas que retiraron hace 2 días)
+ * El pedido de reseña va aparte: /api/cron/pedido-resena.
  *
  * Vercel envía Authorization: Bearer $CRON_SECRET. Verificamos.
  *
@@ -96,7 +93,6 @@ export async function GET(req: NextRequest) {
   const summary = {
     reminders: { sent: 0, failed: 0, skipped: 0 },
     welcomeBack: { sent: 0, failed: 0, skipped: 0, completed: 0 },
-    reviewRequests: { sent: 0, failed: 0, skipped: 0 },
   };
 
   // ─── 1) Recordatorio 24hs: reservas con startDate = mañana ────────────────
@@ -173,46 +169,8 @@ export async function GET(req: NextRequest) {
     console.error("[cron/daily-emails] welcome-back query failed:", err);
   }
 
-  // ─── 3) Pedido de reseña: reservas completadas hace 2 días ────────────────
-  // Solo mandamos si el admin configuró una URL de reviews en /admin/settings.
-  // Sin URL configurada, salteamos este paso (mejor que mandar link inválido).
-  try {
-    const siteSettings = await getSiteSettings();
-    const reviewUrl = siteSettings.reviewUrl;
-
-    if (!reviewUrl) {
-      console.log("[cron/daily-emails] review-request skipped: no reviewUrl configured in SiteSettings");
-    } else {
-      const { start, end } = dayBoundaries(-2);
-      const reviewCandidates = await prisma.aeroparqueReservation.findMany({
-        where: {
-          endDate: { gte: start, lt: end },
-          status: "completed",
-        },
-      });
-
-      for (const r of reviewCandidates) {
-        if (!r.email) {
-          summary.reviewRequests.skipped++;
-          continue;
-        }
-        try {
-          const data = toEmailData(r);
-          await sendEmail({
-            to: r.email,
-            subject: getReviewRequestEmailSubject({ customerName: r.customerName }),
-            html: buildReviewRequestEmail(data, reviewUrl),
-          });
-          summary.reviewRequests.sent++;
-        } catch (err) {
-          console.error("[cron/daily-emails] review-request failed for", r.externalOrderId, err);
-          summary.reviewRequests.failed++;
-        }
-      }
-    }
-  } catch (err) {
-    console.error("[cron/daily-emails] review-request query failed:", err);
-  }
+  // El pedido de reseña ya no sale de acá: lo manda /api/cron/pedido-resena
+  // (una sola vez por reserva, con el link de Google de GOOGLE_REVIEW_URL).
 
   return NextResponse.json({
     ok: true,

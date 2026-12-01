@@ -373,6 +373,12 @@ Si algo de este manual no coincide con lo que ves en pantalla, avisanos para cor
 
 ## 18. Historial de novedades
 
+### 1 de diciembre de 2026 — "¿Cómo te fue?" después del retiro
+
+- ⭐ Al día siguiente de retirar el auto (hasta 7 días después), al cliente de la web le llega **un mail** pidiéndole la **reseña en Google**, a las 12 del mediodía. No le llega si la reserva tiene un pedido de cancelación, un reembolso o un reclamo en las notas, ni si ese mail ya recibió el pedido en los últimos 60 días.
+- 🔒 Arranca **apagado**: se prende cuando la ficha de Google esté verificada y se cargue su link. Mientras tanto no sale nada.
+- El campo "URL para reseñas" de Ajustes se sacó: ya no se usaba.
+
 ### 26 de noviembre de 2026 — Aviso a quien no terminó de pagar
 
 - ✉️ Al cliente que empezó una reserva y no la pagó le llega **un mail** con el botón **"Terminar mi reserva"** (ver [sección 3](#3-como-reserva-y-paga-el-cliente)).

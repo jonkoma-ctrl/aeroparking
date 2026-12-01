@@ -493,3 +493,42 @@ export function buildAbandonedReservationEmail(data: AbandonedReservationEmailDa
   `;
   return wrapInLayout(body, { showContactBlock: false });
 }
+
+// ─── Template 7: "¿Cómo te fue?" — pedido de reseña en Google ────────────────
+// Texto aprobado por Jon (1-dic-2026): no cambiarlo sin su OK.
+// Sin nada a cambio de la reseña: Google prohíbe los incentivos.
+
+export interface GoogleReviewEmailData {
+  firstName: string;
+  /** Link a la ficha de Google para dejar la reseña (env GOOGLE_REVIEW_URL). */
+  reviewUrl: string;
+  /** Día del retiro ya formateado (dd/mm/aaaa). */
+  pickupDate: string;
+}
+
+export function getGoogleReviewEmailSubject(): string {
+  return "¿Cómo te fue con KingPark?";
+}
+
+export function buildGoogleReviewEmail(data: GoogleReviewEmailData): string {
+  const name = escapeHtml(data.firstName.trim() || "");
+  const p = "margin:0 0 16px;color:#475569;font-size:15px;line-height:1.6";
+  const body = `
+    <p style="${p}">Hola${name ? ` ${name}` : ""}, gracias por dejarnos tu auto. Esperamos que el viaje haya salido bien.</p>
+    <p style="${p}">
+      <strong>¿Nos dejás tu opinión en Google?</strong> Te lleva un minuto y ayuda a otros viajeros a elegir dónde dejar el auto.
+    </p>
+    <div style="text-align:center;margin:28px 0">
+      <a href="${escapeHtml(data.reviewUrl)}" style="display:inline-block;background:#1b3fc4;color:#fff;padding:14px 32px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:600">
+        Dejar mi reseña
+      </a>
+    </div>
+    <p style="margin:0;color:#475569;font-size:15px;line-height:1.6">
+      Si algo no salió como esperabas, <strong>respondé este mail</strong> y lo resolvemos.
+    </p>
+    <p style="margin:24px 0 0;color:#9ca3af;font-size:12px;line-height:1.5;text-align:center">
+      Te escribimos porque usaste KingPark el ${escapeHtml(data.pickupDate)}.
+    </p>
+  `;
+  return wrapInLayout(body, { showContactBlock: false });
+}

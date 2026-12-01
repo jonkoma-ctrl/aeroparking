@@ -117,6 +117,10 @@ model AeroparqueReservation {
   // Se marca ANTES de mandarlo (una sola vez por reserva).
   abandonEmailSentAt DateTime?
 
+  // Mail "¿Cómo te fue?" pidiendo la reseña en Google, después del retiro.
+  // Se marca ANTES de mandarlo (una sola vez por reserva).
+  reviewEmailSentAt  DateTime?
+
   // Auditoría
   rawEmailSubject  String?  // DEPRECATED — legacy AA2000 webhook, sin uso desde may-2026
   rawEmailBody     String?  @db.Text   // DEPRECATED — legacy AA2000 webhook, sin uso desde may-2026
