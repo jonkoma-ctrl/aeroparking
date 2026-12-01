@@ -93,11 +93,41 @@ export function withDelta(current: KPIBlock, previous: KPIBlock | null): DeltaKP
   };
 }
 
-/** Agrupa por día (YYYY-MM-DD según startDate). */
-export function groupByDay(reservations: ReservationRow[]): DayBucket[] {
+/** Día calendario en Argentina (YYYY-MM-DD) de un instante. */
+function arDay(d: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+}
+
+/**
+ * Agrupa por día.
+ * - "start": día de ingreso (startDate, que se guarda como fecha sin hora).
+ * - "created": día en que se hizo la reserva, en hora argentina. Con `range`
+ *   se completan con 0 los días sin reservas, para que se vean los huecos.
+ */
+export function groupByDay(
+  reservations: ReservationRow[],
+  by: "start" | "created" = "start",
+  range?: { from: Date; to: Date },
+): DayBucket[] {
   const map = new Map<string, { count: number; revenue: number }>();
+  if (by === "created" && range) {
+    const last = arDay(range.to);
+    // Mediodía UTC para no saltar ni repetir días al sumar 24 h.
+    const cur = new Date(`${arDay(range.from)}T12:00:00Z`);
+    for (let i = 0; i < 400; i++) {
+      const key = cur.toISOString().slice(0, 10);
+      if (key > last) break;
+      map.set(key, { count: 0, revenue: 0 });
+      cur.setUTCDate(cur.getUTCDate() + 1);
+    }
+  }
   for (const r of reservations) {
-    const date = r.startDate.toISOString().slice(0, 10);
+    const date = by === "created" ? arDay(r.createdAt) : r.startDate.toISOString().slice(0, 10);
     const entry = map.get(date) ?? { count: 0, revenue: 0 };
     entry.count += 1;
     entry.revenue += r.price || 0;

@@ -22,6 +22,7 @@ import { Calendar, TrendingUp, TrendingDown, Car, AlertTriangle, XCircle } from 
 interface Props {
   kpis: DeltaKPIBlock;
   byDay: DayBucket[];
+  byCreatedDay: DayBucket[];
   byDest: DestinationBucket[];
   destinations: { slug: string; label: string }[];
   from: string;
@@ -46,6 +47,7 @@ const STATUS_OPTIONS = [
 export function DashboardView({
   kpis,
   byDay,
+  byCreatedDay,
   byDest,
   destinations,
   from,
@@ -55,6 +57,15 @@ export function DashboardView({
   recent,
 }: Props) {
   const router = useRouter();
+  const [dayMode, setDayMode] = useState<"created" | "start">("created");
+  const chartData = (dayMode === "created" ? byCreatedDay : byDay).map((d) => ({
+    ...d,
+    label: `${d.date.slice(8, 10)}/${d.date.slice(5, 7)}`,
+  }));
+  const busiest = chartData.reduce<(typeof chartData)[number] | null>(
+    (best, d) => (d.count > (best?.count ?? 0) ? d : best),
+    null,
+  );
   const [pendingFrom, setPendingFrom] = useState(from);
   const [pendingTo, setPendingTo] = useState(to);
   const [pendingDest, setPendingDest] = useState(destFilter);
@@ -198,16 +209,43 @@ export function DashboardView({
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Reservas por día */}
         <div className="rounded-xl border border-brand-200 bg-white p-5 lg:col-span-2">
-          <h3 className="mb-4 text-sm font-semibold text-brand-900">Reservas por día</h3>
-          {byDay.length === 0 ? (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-brand-900">
+              {dayMode === "created" ? "Reservas por día en que se hicieron" : "Reservas por día de ingreso"}
+            </h3>
+            <div className="inline-flex rounded-lg border border-brand-200 p-0.5 text-xs">
+              {([
+                ["created", "Día de reserva"],
+                ["start", "Día de ingreso"],
+              ] as const).map(([mode, text]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setDayMode(mode)}
+                  className={`rounded-md px-3 py-1 font-medium ${
+                    dayMode === mode ? "bg-brand-900 text-white" : "text-brand-600 hover:bg-brand-50"
+                  }`}
+                >
+                  {text}
+                </button>
+              ))}
+            </div>
+          </div>
+          {busiest && (
+            <p className="-mt-2 mb-3 text-xs text-brand-500">
+              Día con más reservas: <strong className="text-brand-900">{busiest.label}</strong> ({busiest.count}
+              {busiest.revenue ? `, ${formatPrice(busiest.revenue)}` : ""})
+            </p>
+          )}
+          {chartData.length === 0 ? (
             <p className="py-12 text-center text-sm text-brand-400">Sin datos en el rango.</p>
           ) : (
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={byDay} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+                <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: "#6b7280" }} />
-                  <YAxis tick={{ fontSize: 11, fill: "#6b7280" }} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#6b7280" }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#6b7280" }} />
                   <Tooltip
                     contentStyle={{ borderRadius: 8, border: "1px solid #e5e7eb", fontSize: 12 }}
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
