@@ -4,6 +4,7 @@ import { BRAND_NAME } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import {
   formatDate,
+  formatDateTime,
   getStatusLabel,
   getStatusColor,
   getServiceTypeLabel,
@@ -29,6 +30,7 @@ interface UnifiedReservation {
   carModel: string;
   startDate: Date;
   endDate: Date;
+  checkInTime: string | null;
   price: number | null;
   status: string;
   createdAt: Date;
@@ -65,6 +67,7 @@ export default async function AdminAgendaPage({
       carModel: r.carModel,
       startDate: r.startDate,
       endDate: r.endDate,
+      checkInTime: r.checkInTime,
       price: r.price,
       status: r.status,
       createdAt: r.createdAt,
@@ -80,6 +83,7 @@ export default async function AdminAgendaPage({
       carModel: r.carModel,
       startDate: r.departureDate,
       endDate: r.returnDate,
+      checkInTime: null,
       price: null,
       status: r.status,
       createdAt: r.createdAt,
@@ -224,7 +228,8 @@ export default async function AdminAgendaPage({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-brand-200 text-xs font-semibold uppercase tracking-wider text-brand-500">
-                  <th className="px-4 py-3">Fecha</th>
+                  <th className="px-4 py-3">Reservada el</th>
+                  <th className="px-4 py-3">Ingreso</th>
                   <th className="px-4 py-3">Destino</th>
                   <th className="px-4 py-3">Cliente</th>
                   <th className="px-4 py-3">Vehículo</th>
@@ -238,9 +243,15 @@ export default async function AdminAgendaPage({
                 {unified.map((r) => (
                   <tr key={`${r.destination}-${r.id}`} className="hover:bg-brand-50">
                     <td className="whitespace-nowrap px-4 py-3 text-brand-500">
-                      <div>{formatDate(r.startDate)}</div>
+                      {formatDateTime(r.createdAt)} hs
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-brand-900">
+                      <div className="font-medium">
+                        {formatDate(r.startDate)}
+                        {r.checkInTime ? ` ${r.checkInTime} hs` : ""}
+                      </div>
                       <div className="text-xs text-brand-400">
-                        → {formatDate(r.endDate)}
+                        retira {formatDate(r.endDate)}
                       </div>
                     </td>
                     <td className="px-4 py-3">
