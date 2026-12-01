@@ -4,7 +4,10 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL")
+  // Conexión directa (sin pooler) para db push: el pooler de Neon a veces
+  // trae search_path=la_previa de otra app que comparte la base.
+  directUrl = env("DIRECT_URL")
 }
 
 model CruiseReservation {
@@ -116,6 +119,10 @@ model AeroparqueReservation {
   // Mail "tu lugar todavía no está reservado" a quien empezó y no pagó.
   // Se marca ANTES de mandarlo (una sola vez por reserva).
   abandonEmailSentAt DateTime?
+
+  // Mail "¿Cómo te fue?" pidiendo la reseña en Google, después del retiro.
+  // Se marca ANTES de mandarlo (una sola vez por reserva).
+  reviewEmailSentAt  DateTime?
 
   // Auditoría
   rawEmailSubject  String?  // DEPRECATED — legacy AA2000 webhook, sin uso desde may-2026

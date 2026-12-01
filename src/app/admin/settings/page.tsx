@@ -146,22 +146,6 @@ export default function SettingsPage() {
               className="w-full rounded border border-brand-200 px-3 py-2 text-sm"
             />
           </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-medium text-brand-600">
-              URL para reseñas (Google Business, Trustpilot, etc.)
-            </label>
-            <input
-              type="url"
-              value={settings.reviewUrl || ""}
-              onChange={(e) => setSettings({ ...settings, reviewUrl: e.target.value })}
-              placeholder="https://g.page/r/..."
-              className="w-full rounded border border-brand-200 px-3 py-2 text-sm"
-            />
-            <p className="mt-1 text-xs text-brand-500">
-              Se usa en el email de pedido de reseña post-viaje. Si está vacío, no se manda ese email.
-            </p>
-          </div>
         </section>
 
         <div className="flex items-center gap-3">
