@@ -323,10 +323,10 @@ export function DashboardView({
           <table className="mt-2 min-w-full text-sm">
             <thead className="bg-brand-50 text-left text-xs uppercase text-brand-500">
               <tr>
-                <th className="px-4 py-3">Hecha el</th>
+                <th className="px-4 py-3">Reservada el</th>
                 <th className="px-4 py-3">Destino</th>
                 <th className="px-4 py-3">Servicio</th>
-                <th className="px-4 py-3">Ingreso</th>
+                <th className="px-4 py-3">Día de ingreso</th>
                 <th className="px-4 py-3">Código</th>
                 <th className="px-4 py-3 text-right">Precio</th>
                 <th className="px-4 py-3">Estado</th>
