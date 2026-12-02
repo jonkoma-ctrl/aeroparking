@@ -35,6 +35,7 @@ import { webServiceTypeFor } from "@/lib/web-tariff";
 import { readAttribution } from "@/lib/attribution";
 import { readGaIds } from "@/lib/ga-cookies";
 import { readMetaIds } from "@/lib/meta-cookies";
+import { trackWidgetEvent } from "@/lib/analytics";
 import { cleanBusinessName, formatCuit, isValidBusinessName, isValidCuit } from "@/lib/invoice";
 
 // Mapeo iconKey (DB) → componente Lucide
@@ -154,6 +155,14 @@ const destinoMeta: Record<Destino, { label: string; icon: typeof Plane; accentCo
   },
 };
 
+const STEP_NAMES: Record<number, string> = {
+  1: "fechas",
+  2: "vehiculo",
+  3: "viaje",
+  4: "contacto",
+  5: "resumen",
+};
+
 const STEPS = [
   { id: 1, label: "Fechas", icon: Calendar },
   { id: 2, label: "Vehículo", icon: Car },
@@ -228,6 +237,12 @@ export function PresentialBookingForm({
       cancelled = true;
     };
   }, [destino, serviceType, form.startDate, form.checkInTime, form.endDate, form.arrivalTime]);
+
+  // Medición del embudo: cada paso que se ve (incluido el resumen final).
+  useEffect(() => {
+    trackWidgetEvent({ name: "booking_step_view", destino, step, step_name: STEP_NAMES[step] ?? String(step) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   // Si el cliente cambia de destino a mitad del flujo, se conserva todo lo
   // cargado y el paso. Sólo cambian los datos del paso "Viaje" (vuelo vs.
@@ -349,7 +364,17 @@ export function PresentialBookingForm({
     }
 
     setErrors(stepErrors);
-    return Object.keys(stepErrors).length === 0;
+    const failed = Object.keys(stepErrors);
+    if (failed.length > 0) {
+      trackWidgetEvent({
+        name: "booking_step_error",
+        destino,
+        step: currentStep,
+        step_name: STEP_NAMES[currentStep] ?? String(currentStep),
+        fields: failed.sort().join(","),
+      });
+    }
+    return failed.length === 0;
   }
 
   // Al cambiar de paso volvemos al principio del FORMULARIO (la barra de
@@ -409,6 +434,7 @@ export function PresentialBookingForm({
       const firstError = Object.values(flat).flat()[0] as string | undefined;
       setSubmitError(firstError || "Revisá los datos del formulario.");
       setSubmitting(false);
+      trackWidgetEvent({ name: "booking_submit_error", destino, reason: "validacion" });
       return;
     }
 
@@ -423,6 +449,7 @@ export function PresentialBookingForm({
       if (!res.ok) {
         setSubmitError(data.error || "No pudimos crear la reserva. Intentá de nuevo.");
         setSubmitting(false);
+        trackWidgetEvent({ name: "booking_submit_error", destino, reason: `http_${res.status}` });
         return;
       }
 
@@ -441,6 +468,7 @@ export function PresentialBookingForm({
       console.error(err);
       setSubmitError("Error de conexión. Probá de nuevo en un momento.");
       setSubmitting(false);
+      trackWidgetEvent({ name: "booking_submit_error", destino, reason: "conexion" });
     }
   }
 
