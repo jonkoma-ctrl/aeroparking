@@ -1,5 +1,5 @@
 /** Políticas de Border's Parking SRL (respuesta del 16/17-nov-2026). */
-export const MIN_ADVANCE_HOURS = 12; // anticipación mínima para reservar online
+export const MIN_ADVANCE_HOURS = 6; // anticipación mínima para reservar online
 export const CANCEL_REFUND_HOURS = 24; // devolución del 100 % si cancela hasta 24 h antes del ingreso
 
 /** Terminal de cruceros a la que llevamos (la única del Puerto de Buenos Aires). */
@@ -28,7 +28,7 @@ export const FAQ_ITEMS = [
   {
     question: "¿Con cuánta anticipación tengo que reservar?",
     answer:
-      "Las reservas online se aceptan con al menos 12 horas de anticipación. Si necesitás algo más urgente, escribinos por WhatsApp al 11 3160 6994 y lo coordinamos.",
+      "Las reservas online se aceptan con al menos 6 horas de anticipación. Si necesitás algo más urgente, escribinos por WhatsApp al 11 3160 6994 y lo coordinamos.",
   },
   {
     question: "¿El traslado está incluido?",
