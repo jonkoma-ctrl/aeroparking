@@ -10,9 +10,9 @@ import {
   previousRange,
   type ReservationRow,
 } from "@/lib/dashboard-stats";
-import { DashboardView, type RecentReservation } from "@/components/admin/DashboardView";
+import { DashboardView, type OriginKpi, type RecentReservation } from "@/components/admin/DashboardView";
 import { formatDate, formatDateTime, getServiceTypeLabel, getStatusLabel } from "@/lib/utils";
-import { getReservationOrigin } from "@/lib/reservation-origin";
+import { getReservationOrigin, ORIGIN_LABELS, type OriginKey } from "@/lib/reservation-origin";
 import { UNPAID_STATUSES } from "@/lib/mp";
 
 export const metadata: Metadata = {
@@ -27,6 +27,7 @@ interface PageProps {
     to?: string;
     dest?: string;
     status?: string;
+    origen?: string;
   }>;
 }
 
@@ -63,10 +64,16 @@ export default async function DashboardPage({ searchParams }: PageProps) {
   if (statusFilter) where.status = statusFilter;
   else where.status = { notIn: [...UNPAID_STATUSES] };
 
-  const [aeroRows, destinations] = await Promise.all([
+  const [aeroRowsAll, destinations] = await Promise.all([
     prisma.aeroparqueReservation.findMany({ where, orderBy: { createdAt: "desc" } }),
     listActiveDestinations(),
   ]);
+
+  // Filtro por origen: se calcula acá (el origen se deduce, no es columna).
+  const originFilter =
+    sp.origen && sp.origen in ORIGIN_LABELS ? (sp.origen as OriginKey) : undefined;
+  const originOf = (r: (typeof aeroRowsAll)[number]) => getReservationOrigin(r).key;
+  const aeroRows = originFilter ? aeroRowsAll.filter((r) => originOf(r) === originFilter) : aeroRowsAll;
 
   const reservations: ReservationRow[] = aeroRows.map((r) => ({
     id: r.id,
@@ -87,7 +94,8 @@ export default async function DashboardPage({ searchParams }: PageProps) {
   if (destFilter) prevWhere.destination = destFilter;
   if (statusFilter) prevWhere.status = statusFilter;
   else prevWhere.status = { notIn: [...UNPAID_STATUSES] };
-  const prevRows = await prisma.aeroparqueReservation.findMany({ where: prevWhere });
+  const prevRowsAll = await prisma.aeroparqueReservation.findMany({ where: prevWhere });
+  const prevRows = originFilter ? prevRowsAll.filter((r) => originOf(r) === originFilter) : prevRowsAll;
   const prevReservations: ReservationRow[] = prevRows.map((r) => ({
     id: r.id,
     destination: r.destination,
@@ -122,15 +130,39 @@ export default async function DashboardPage({ searchParams }: PageProps) {
     origin: getReservationOrigin(r),
   }));
 
-  // Reservas y facturación por origen (mismo período y filtros que arriba).
-  const originMap = new Map<string, { label: string; count: number; revenue: number }>();
-  for (const r of recent) {
-    const e = originMap.get(r.origin.key) ?? { label: r.origin.label, count: 0, revenue: 0 };
+  // KPIs por origen: mismo período y filtros (menos el de origen, para poder
+  // comparar todos), contra el período anterior.
+  const originMap = new Map<OriginKey, { count: number; revenue: number; prevCount: number; prevRevenue: number }>();
+  const bucket = (k: OriginKey) => {
+    const e = originMap.get(k) ?? { count: 0, revenue: 0, prevCount: 0, prevRevenue: 0 };
+    originMap.set(k, e);
+    return e;
+  };
+  for (const r of aeroRowsAll) {
+    const e = bucket(originOf(r));
     e.count += 1;
-    e.revenue += r.price ?? 0;
-    originMap.set(r.origin.key, e);
+    e.revenue += r.paidAmount ?? r.price ?? 0;
   }
-  const byOrigin = Array.from(originMap.values()).sort((a, b) => b.count - a.count);
+  for (const r of prevRowsAll) {
+    const e = bucket(originOf(r));
+    e.prevCount += 1;
+    e.prevRevenue += r.paidAmount ?? r.price ?? 0;
+  }
+  const pct = (curr: number, prev: number) => (prev > 0 ? Math.round(((curr - prev) / prev) * 100) : null);
+  const byOrigin: OriginKpi[] = Array.from(originMap.entries())
+    .filter(([, v]) => v.count > 0 || v.prevCount > 0)
+    .map(([key, v]) => ({
+      key,
+      label: ORIGIN_LABELS[key],
+      count: v.count,
+      share: aeroRowsAll.length ? Math.round((v.count / aeroRowsAll.length) * 100) : 0,
+      revenue: v.revenue,
+      ticket: v.count ? Math.round(v.revenue / v.count) : 0,
+      prevCount: v.prevCount,
+      deltaCount: pct(v.count, v.prevCount),
+      deltaRevenue: pct(v.revenue, v.prevRevenue),
+    }))
+    .sort((a, b) => b.count - a.count || b.prevCount - a.prevCount);
 
   return (
     <DashboardView
@@ -143,6 +175,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
       to={to.toISOString().slice(0, 10)}
       destFilter={sp.dest || "todos"}
       statusFilter={sp.status || "todos"}
+      originFilter={originFilter ?? "todos"}
       recent={recent}
       byOrigin={byOrigin}
     />

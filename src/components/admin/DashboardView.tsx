@@ -16,7 +16,7 @@ import {
   Legend,
 } from "recharts";
 import { formatPrice } from "@/lib/utils";
-import type { ReservationOrigin } from "@/lib/reservation-origin";
+import { ORIGIN_LABELS, type ReservationOrigin } from "@/lib/reservation-origin";
 import type { DeltaKPIBlock, DayBucket, DestinationBucket } from "@/lib/dashboard-stats";
 import { Calendar, TrendingUp, TrendingDown, Car, AlertTriangle, XCircle } from "lucide-react";
 
@@ -31,7 +31,8 @@ interface Props {
   destFilter: string;
   statusFilter: string;
   recent: RecentReservation[];
-  byOrigin: { label: string; count: number; revenue: number }[];
+  byOrigin: OriginKpi[];
+  originFilter: string;
 }
 
 const DESTINATION_COLORS = ["#3b82f6", "#0ea5e9", "#8b5cf6", "#f59e0b", "#10b981", "#f43f5e"];
@@ -58,6 +59,7 @@ export function DashboardView({
   statusFilter,
   recent,
   byOrigin,
+  originFilter,
 }: Props) {
   const router = useRouter();
   const [dayMode, setDayMode] = useState<"created" | "start">("created");
@@ -73,6 +75,18 @@ export function DashboardView({
   const [pendingTo, setPendingTo] = useState(to);
   const [pendingDest, setPendingDest] = useState(destFilter);
   const [pendingStatus, setPendingStatus] = useState(statusFilter);
+  const [pendingOrigin, setPendingOrigin] = useState(originFilter);
+
+  function goToOrigin(origin: string) {
+    const p = new URLSearchParams();
+    if (from) p.set("from", from);
+    if (to) p.set("to", to);
+    if (destFilter && destFilter !== "todos") p.set("dest", destFilter);
+    if (statusFilter && statusFilter !== "todos") p.set("status", statusFilter);
+    if (origin !== "todos") p.set("origen", origin);
+    setPendingOrigin(origin);
+    router.push(`/admin/dashboard?${p.toString()}`);
+  }
 
   function applyFilters() {
     const p = new URLSearchParams();
@@ -80,6 +94,7 @@ export function DashboardView({
     if (pendingTo) p.set("to", pendingTo);
     if (pendingDest && pendingDest !== "todos") p.set("dest", pendingDest);
     if (pendingStatus && pendingStatus !== "todos") p.set("status", pendingStatus);
+    if (pendingOrigin && pendingOrigin !== "todos") p.set("origen", pendingOrigin);
     router.push(`/admin/dashboard?${p.toString()}`);
   }
 
@@ -100,6 +115,7 @@ export function DashboardView({
           Resumen de {from} a {to}
           {destFilter !== "todos" && ` · destino: ${destFilter}`}
           {statusFilter !== "todos" && ` · estado: ${statusFilter}`}
+          {originFilter !== "todos" && ` · origen: ${byOrigin.find((o) => o.key === originFilter)?.label ?? originFilter}`}
         </p>
       </div>
 
@@ -149,6 +165,21 @@ export function DashboardView({
               {STATUS_OPTIONS.map((s) => (
                 <option key={s.value} value={s.value}>
                   {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-brand-600">Origen</label>
+            <select
+              value={pendingOrigin}
+              onChange={(e) => setPendingOrigin(e.target.value)}
+              className="rounded border border-brand-200 px-3 py-2 text-sm"
+            >
+              <option value="todos">Todos</option>
+              {Object.entries(ORIGIN_LABELS).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
                 </option>
               ))}
             </select>
@@ -353,28 +384,46 @@ export function DashboardView({
         </div>
       )}
 
-      {/* De dónde vinieron las reservas del período */}
+      {/* KPIs por origen: de dónde vinieron las reservas del período */}
       {byOrigin.length > 0 && (
         <div className="mt-6 overflow-x-auto rounded-xl border border-brand-200 bg-white">
-          <div className="px-4 pt-4 text-sm font-semibold text-brand-900">Por origen</div>
+          <div className="px-4 pt-4 text-sm font-semibold text-brand-900">
+            Por origen <span className="font-normal text-brand-400">· vs. período anterior · tocá uno para filtrar</span>
+          </div>
           <table className="mt-2 min-w-full text-sm">
             <thead className="bg-brand-50 text-left text-xs uppercase text-brand-500">
               <tr>
                 <th className="px-4 py-3">Origen</th>
                 <th className="px-4 py-3 text-right">Reservas</th>
-                <th className="px-4 py-3 text-right">%</th>
+                <th className="px-4 py-3 text-right">% del total</th>
                 <th className="px-4 py-3 text-right">Facturación</th>
+                <th className="px-4 py-3 text-right">Ticket prom.</th>
+                <th className="px-4 py-3 text-right">Reservas vs. ant.</th>
+                <th className="px-4 py-3 text-right">Fact. vs. ant.</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-brand-100">
               {byOrigin.map((o) => (
-                <tr key={o.label}>
-                  <td className="px-4 py-3 font-medium text-brand-900">{o.label}</td>
-                  <td className="px-4 py-3 text-right font-mono">{o.count}</td>
-                  <td className="px-4 py-3 text-right font-mono text-brand-500">
-                    {Math.round((o.count / Math.max(1, recent.length)) * 100)}%
+                <tr key={o.key} className={originFilter === o.key ? "bg-brand-50" : "hover:bg-brand-50/60"}>
+                  <td className="px-4 py-3 font-medium text-brand-900">
+                    <button
+                      type="button"
+                      onClick={() => goToOrigin(originFilter === o.key ? "todos" : o.key)}
+                      className="text-left hover:underline"
+                    >
+                      {o.label}
+                    </button>
                   </td>
+                  <td className="px-4 py-3 text-right font-mono">{o.count}</td>
+                  <td className="px-4 py-3 text-right font-mono text-brand-500">{o.share}%</td>
                   <td className="px-4 py-3 text-right font-mono">{formatPrice(o.revenue)}</td>
+                  <td className="px-4 py-3 text-right font-mono">{o.ticket ? formatPrice(o.ticket) : "—"}</td>
+                  <td className="px-4 py-3 text-right font-mono">
+                    <Delta value={o.deltaCount} prev={o.prevCount} />
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono">
+                    <Delta value={o.deltaRevenue} prev={o.prevCount} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -429,6 +478,24 @@ export function DashboardView({
       </div>
     </div>
   );
+}
+
+export interface OriginKpi {
+  key: string;
+  label: string;
+  count: number;
+  share: number;
+  revenue: number;
+  ticket: number;
+  prevCount: number;
+  deltaCount: number | null;
+  deltaRevenue: number | null;
+}
+
+function Delta({ value, prev }: { value: number | null; prev: number }) {
+  if (value === null) return <span className="text-brand-400">{prev === 0 ? "nuevo" : "—"}</span>;
+  const tone = value > 0 ? "text-emerald-600" : value < 0 ? "text-rose-600" : "text-brand-500";
+  return <span className={tone}>{value > 0 ? "+" : ""}{value}%</span>;
 }
 
 export interface RecentReservation {
