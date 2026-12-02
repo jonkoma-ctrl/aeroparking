@@ -276,7 +276,7 @@ export function PresentialBookingForm({
     }
   }, []);
 
-  // Anticipación mínima: 12 h (Border's, 17-nov-2026). El día mínimo es el de ahora + 12 h.
+  // Anticipación mínima: 6 h (Jon, 2-dic-2026; antes 12 h). El día mínimo es el de ahora + 6 h.
   const minDate = useMemo(() => {
     const t = new Date(Date.now() + MIN_ADVANCE_HOURS * 60 * 60 * 1000);
     return t.toISOString().split("T")[0];
