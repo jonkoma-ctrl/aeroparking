@@ -13,6 +13,8 @@ export const ATTRIBUTION_KEYS = [
   "utm_campaign",
   "utm_term",
   "utm_content",
+  // Sitio desde el que llegó sin UTMs (sólo el dominio: google.com, instagram.com…)
+  "ref",
 ] as const;
 
 export type Attribution = Partial<Record<(typeof ATTRIBUTION_KEYS)[number], string>>;
@@ -35,12 +37,35 @@ export function sanitizeAttribution(input: unknown): Attribution | null {
   return Object.keys(clean).length > 0 ? clean : null;
 }
 
-export function captureAttribution(search: string): void {
+/** Dominio externo del referrer (sin www.), o undefined si es el propio sitio o no hay. */
+export function externalReferrerHost(referrer: string, ownHost: string): string | undefined {
+  try {
+    if (!referrer) return undefined;
+    const host = new URL(referrer).hostname.replace(/^www\./, "").toLowerCase();
+    const own = ownHost.replace(/^www\./, "").toLowerCase();
+    if (!host || host === own || host.endsWith(`.${own}`)) return undefined;
+    // Vuelta desde Mercado Pago después de pagar: no es de dónde vino el cliente.
+    if (/(^|\.)mercadopago\.|(^|\.)mercadolibre\./.test(host)) return undefined;
+    return host.slice(0, 120);
+  } catch {
+    return undefined;
+  }
+}
+
+export function captureAttribution(search: string, referrer = "", ownHost = ""): void {
   try {
     const params = new URLSearchParams(search);
     const found = sanitizeAttribution(Object.fromEntries(params.entries()));
-    if (!found) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ at: Date.now(), data: found }));
+    if (found) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ at: Date.now(), data: found }));
+      return;
+    }
+    // Sin UTMs: guardamos el sitio de origen sólo si no hay ya un anuncio
+    // vigente (una visita orgánica posterior no le saca el mérito al anuncio).
+    const ref = externalReferrerHost(referrer, ownHost);
+    if (ref && !readAttributionEntry()) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ at: Date.now(), data: { ref } }));
+    }
   } catch {
     // Sin almacenamiento disponible: la reserva sigue, sin atribución.
   }

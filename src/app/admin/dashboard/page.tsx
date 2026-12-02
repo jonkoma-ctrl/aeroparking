@@ -12,6 +12,7 @@ import {
 } from "@/lib/dashboard-stats";
 import { DashboardView, type RecentReservation } from "@/components/admin/DashboardView";
 import { formatDate, formatDateTime, getServiceTypeLabel, getStatusLabel } from "@/lib/utils";
+import { getReservationOrigin } from "@/lib/reservation-origin";
 import { UNPAID_STATUSES } from "@/lib/mp";
 
 export const metadata: Metadata = {
@@ -118,7 +119,18 @@ export default async function DashboardPage({ searchParams }: PageProps) {
     startLabel: `${formatDate(r.startDate)}${r.checkInTime ? ` ${r.checkInTime} hs` : ""}`,
     price: r.paidAmount ?? r.price,
     statusLabel: getStatusLabel(r.status),
+    origin: getReservationOrigin(r),
   }));
+
+  // Reservas y facturación por origen (mismo período y filtros que arriba).
+  const originMap = new Map<string, { label: string; count: number; revenue: number }>();
+  for (const r of recent) {
+    const e = originMap.get(r.origin.key) ?? { label: r.origin.label, count: 0, revenue: 0 };
+    e.count += 1;
+    e.revenue += r.price ?? 0;
+    originMap.set(r.origin.key, e);
+  }
+  const byOrigin = Array.from(originMap.values()).sort((a, b) => b.count - a.count);
 
   return (
     <DashboardView
@@ -132,6 +144,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
       destFilter={sp.dest || "todos"}
       statusFilter={sp.status || "todos"}
       recent={recent}
+      byOrigin={byOrigin}
     />
   );
 }

@@ -16,6 +16,7 @@ import {
   Legend,
 } from "recharts";
 import { formatPrice } from "@/lib/utils";
+import type { ReservationOrigin } from "@/lib/reservation-origin";
 import type { DeltaKPIBlock, DayBucket, DestinationBucket } from "@/lib/dashboard-stats";
 import { Calendar, TrendingUp, TrendingDown, Car, AlertTriangle, XCircle } from "lucide-react";
 
@@ -30,6 +31,7 @@ interface Props {
   destFilter: string;
   statusFilter: string;
   recent: RecentReservation[];
+  byOrigin: { label: string; count: number; revenue: number }[];
 }
 
 const DESTINATION_COLORS = ["#3b82f6", "#0ea5e9", "#8b5cf6", "#f59e0b", "#10b981", "#f43f5e"];
@@ -55,6 +57,7 @@ export function DashboardView({
   destFilter,
   statusFilter,
   recent,
+  byOrigin,
 }: Props) {
   const router = useRouter();
   const [dayMode, setDayMode] = useState<"created" | "start">("created");
@@ -350,6 +353,35 @@ export function DashboardView({
         </div>
       )}
 
+      {/* De dónde vinieron las reservas del período */}
+      {byOrigin.length > 0 && (
+        <div className="mt-6 overflow-x-auto rounded-xl border border-brand-200 bg-white">
+          <div className="px-4 pt-4 text-sm font-semibold text-brand-900">Por origen</div>
+          <table className="mt-2 min-w-full text-sm">
+            <thead className="bg-brand-50 text-left text-xs uppercase text-brand-500">
+              <tr>
+                <th className="px-4 py-3">Origen</th>
+                <th className="px-4 py-3 text-right">Reservas</th>
+                <th className="px-4 py-3 text-right">%</th>
+                <th className="px-4 py-3 text-right">Facturación</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-brand-100">
+              {byOrigin.map((o) => (
+                <tr key={o.label}>
+                  <td className="px-4 py-3 font-medium text-brand-900">{o.label}</td>
+                  <td className="px-4 py-3 text-right font-mono">{o.count}</td>
+                  <td className="px-4 py-3 text-right font-mono text-brand-500">
+                    {Math.round((o.count / Math.max(1, recent.length)) * 100)}%
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono">{formatPrice(o.revenue)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       {/* Reservas del período: cuándo se hizo cada una y para dónde */}
       <div className="mt-6 overflow-x-auto rounded-xl border border-brand-200 bg-white">
         <div className="px-4 pt-4 text-sm font-semibold text-brand-900">
@@ -365,6 +397,7 @@ export function DashboardView({
                 <th className="px-4 py-3">Destino</th>
                 <th className="px-4 py-3">Servicio</th>
                 <th className="px-4 py-3">Día de ingreso</th>
+                <th className="px-4 py-3">Origen</th>
                 <th className="px-4 py-3">Código</th>
                 <th className="px-4 py-3 text-right">Precio</th>
                 <th className="px-4 py-3">Estado</th>
@@ -377,6 +410,10 @@ export function DashboardView({
                   <td className="px-4 py-3 font-medium text-brand-900">{r.destinationLabel}</td>
                   <td className="px-4 py-3 text-brand-700">{r.serviceLabel}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-brand-700">{r.startLabel}</td>
+                  <td className="px-4 py-3 text-brand-700">
+                    <div>{r.origin.label}</div>
+                    {r.origin.detail && <div className="text-xs text-brand-400">{r.origin.detail}</div>}
+                  </td>
                   <td className="px-4 py-3 font-mono">
                     <a href={`/admin/agenda/${r.id}`} className="text-brand-700 hover:underline">
                       {r.code}
@@ -403,6 +440,7 @@ export interface RecentReservation {
   startLabel: string;
   price: number | null;
   statusLabel: string;
+  origin: ReservationOrigin;
 }
 
 interface KpiCardProps {
