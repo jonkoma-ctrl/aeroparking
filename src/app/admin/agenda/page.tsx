@@ -13,6 +13,7 @@ import {
 import { AeroparqueStatusButton } from "./AeroparqueStatusButton";
 import { AdminStatusButton } from "../reservas/AdminStatusButton";
 import { UNPAID_STATUSES } from "@/lib/mp";
+import { getReservationOrigin, type ReservationOrigin } from "@/lib/reservation-origin";
 
 export const metadata: Metadata = {
   title: `Admin — Agenda — ${BRAND_NAME}`,
@@ -31,6 +32,7 @@ interface UnifiedReservation {
   startDate: Date;
   endDate: Date;
   checkInTime: string | null;
+  origin: ReservationOrigin;
   price: number | null;
   status: string;
   createdAt: Date;
@@ -68,6 +70,7 @@ export default async function AdminAgendaPage({
       startDate: r.startDate,
       endDate: r.endDate,
       checkInTime: r.checkInTime,
+      origin: getReservationOrigin(r),
       price: r.price,
       status: r.status,
       createdAt: r.createdAt,
@@ -84,6 +87,7 @@ export default async function AdminAgendaPage({
       startDate: r.departureDate,
       endDate: r.returnDate,
       checkInTime: null,
+      origin: { key: "sin_dato", label: "Formulario cruceros" } as ReservationOrigin,
       price: null,
       status: r.status,
       createdAt: r.createdAt,
@@ -234,6 +238,7 @@ export default async function AdminAgendaPage({
                   <th className="px-4 py-3">Cliente</th>
                   <th className="px-4 py-3">Vehículo</th>
                   <th className="px-4 py-3">Servicio</th>
+                  <th className="px-4 py-3">Origen</th>
                   <th className="px-4 py-3">Precio</th>
                   <th className="px-4 py-3">Estado</th>
                   <th className="px-4 py-3">Acciones</th>
@@ -283,6 +288,10 @@ export default async function AdminAgendaPage({
                     </td>
                     <td className="px-4 py-3 text-brand-700">
                       {getServiceTypeLabel(r.serviceType)}
+                    </td>
+                    <td className="px-4 py-3 text-brand-700">
+                      <div>{r.origin.label}</div>
+                      {r.origin.detail && <div className="text-xs text-brand-400">{r.origin.detail}</div>}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-brand-700">
                       {r.price !== null ? formatPrice(r.price) : "—"}

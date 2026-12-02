@@ -54,7 +54,7 @@ export function Analytics() {
 
   useEffect(() => {
     if (consent === "loading" || consent === "rejected" || isPrivate) return;
-    captureAttribution(window.location.search);
+    captureAttribution(window.location.search, document.referrer, window.location.hostname);
   }, [consent, isPrivate, pathname]);
 
   // Un solo escucha cubre todos los links a WhatsApp del sitio.
