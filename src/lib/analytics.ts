@@ -6,7 +6,12 @@ export type WidgetEvent =
   | { name: "service_recommended"; recommended: ServiceType; alternatives: ServiceType[] }
   | { name: "quote_cta_clicked"; serviceType: ServiceType; destination: "internal" | "external" }
   | { name: "redirected_external_checkout"; serviceType: ServiceType; url: string }
-  | { name: "internal_checkout_started"; serviceType: ServiceType; prefillKeys: string[] };
+  | { name: "internal_checkout_started"; serviceType: ServiceType; prefillKeys: string[] }
+  // Formulario de reserva (/reservar): en qué paso se va la gente. Nunca
+  // llevan lo que escribió el cliente, sólo el paso y el nombre de los campos.
+  | { name: "booking_step_view"; destino: string; step: number; step_name: string }
+  | { name: "booking_step_error"; destino: string; step: number; step_name: string; fields: string }
+  | { name: "booking_submit_error"; destino: string; reason: string };
 
 function getFunnelId(): string {
   if (typeof window === "undefined") return "";
