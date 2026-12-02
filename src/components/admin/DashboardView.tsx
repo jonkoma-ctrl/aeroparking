@@ -77,6 +77,8 @@ export function DashboardView({
   const [pendingStatus, setPendingStatus] = useState(statusFilter);
   const [pendingOrigin, setPendingOrigin] = useState(originFilter);
 
+  const pieOrigins = byOrigin.filter((o) => o.count > 0);
+
   function goToOrigin(origin: string) {
     const p = new URLSearchParams();
     if (from) p.set("from", from);
@@ -386,7 +388,8 @@ export function DashboardView({
 
       {/* KPIs por origen: de dónde vinieron las reservas del período */}
       {byOrigin.length > 0 && (
-        <div className="mt-6 overflow-x-auto rounded-xl border border-brand-200 bg-white">
+        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <div className="overflow-x-auto rounded-xl border border-brand-200 bg-white lg:col-span-2">
           <div className="px-4 pt-4 text-sm font-semibold text-brand-900">
             Por origen <span className="font-normal text-brand-400">· vs. período anterior · tocá uno para filtrar</span>
           </div>
@@ -428,6 +431,59 @@ export function DashboardView({
               ))}
             </tbody>
           </table>
+        </div>
+
+        {/* Torta por origen */}
+        <div className="rounded-xl border border-brand-200 bg-white p-5">
+          <h3 className="mb-4 text-sm font-semibold text-brand-900">Origen de las reservas</h3>
+          {pieOrigins.length === 0 ? (
+            <p className="py-12 text-center text-sm text-brand-400">Sin datos.</p>
+          ) : (
+            <>
+              <div className="h-48">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={pieOrigins}
+                      dataKey="count"
+                      nameKey="label"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={40}
+                      outerRadius={70}
+                      paddingAngle={2}
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      onClick={(d: any) => d?.key && goToOrigin(originFilter === d.key ? "todos" : d.key)}
+                      className="cursor-pointer"
+                    >
+                      {pieOrigins.map((o) => (
+                        <Cell key={o.key} fill={originColor(o.key)} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{ borderRadius: 8, border: "1px solid #e5e7eb", fontSize: 12 }}
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      formatter={(value: any, name: any) => [`${value} reservas`, name]}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <ul className="mt-4 space-y-2 text-sm">
+                {pieOrigins.map((o) => (
+                  <li key={o.key} className="flex items-center justify-between">
+                    <span className="flex items-center gap-2">
+                      <span className="h-3 w-3 rounded-full" style={{ background: originColor(o.key) }} />
+                      <span className="text-brand-700">{o.label}</span>
+                    </span>
+                    <span className="font-mono text-xs text-brand-500">
+                      {o.count} · {o.share}%
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
         </div>
       )}
 
@@ -478,6 +534,24 @@ export function DashboardView({
       </div>
     </div>
   );
+}
+
+// Un color fijo por origen, para que no cambie de un período a otro.
+const ORIGIN_COLORS: Record<string, string> = {
+  google_ads: "#2563eb",
+  meta_ads: "#7c3aed",
+  google_organico: "#0ea5e9",
+  instagram: "#ec4899",
+  facebook: "#6366f1",
+  whatsapp: "#16a34a",
+  mail: "#f59e0b",
+  otro_sitio: "#14b8a6",
+  otra_campana: "#f97316",
+  sin_dato: "#9ca3af",
+  aa2000: "#475569",
+};
+function originColor(key: string): string {
+  return ORIGIN_COLORS[key] ?? "#94a3b8";
 }
 
 export interface OriginKpi {
