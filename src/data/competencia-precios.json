@@ -1,0 +1,123 @@
+{
+  "_nota": "Un relevamiento por mes; no se pisan los viejos. Precios totales cotizados con llegada ~10 días después, 10:00.",
+  "relevamientos": [
+    {
+      "mes": "2026-12",
+      "fecha": "2026-12-03",
+      "items": [
+        {
+          "competidor": "Aeropuertos Argentina (tienda AA2000)",
+          "producto": "Estacionamiento Costa Salguero",
+          "destino": "aeroparque",
+          "incluyeTraslado": true,
+          "tipo": "satelite",
+          "cubierto": true,
+          "precio1d": 43550,
+          "precio3d": 136500,
+          "precio7d": 268450,
+          "precio14d": 400400,
+          "metodo": "calculadora",
+          "fuente": "https://tienda.aeropuertosargentina.com/producto/020116.html",
+          "visto": "2026-12-03",
+          "nota": "Mismo predio que nosotros. Lista $65.000/día con descuento por días. Valet opcional +$20.000."
+        },
+        {
+          "competidor": "Aeropuertos Argentina (tienda AA2000)",
+          "producto": "Estacionamiento Sur",
+          "destino": "aeroparque",
+          "incluyeTraslado": false,
+          "tipo": "valet",
+          "cubierto": true,
+          "precio1d": 50250,
+          "precio3d": 162750,
+          "precio7d": 331875,
+          "precio14d": 501600,
+          "metodo": "calculadora",
+          "fuente": "https://tienda.aeropuertosargentina.com/producto/020139.html",
+          "visto": "2026-12-03",
+          "nota": "En la terminal, valet incluido. Con recargo de diciembre."
+        },
+        {
+          "competidor": "Aeropuertos Argentina (tienda AA2000)",
+          "producto": "Estacionamiento Río",
+          "destino": "aeroparque",
+          "incluyeTraslado": false,
+          "tipo": "autoservicio",
+          "cubierto": true,
+          "precio1d": 43550,
+          "precio3d": 141050,
+          "precio7d": 287625,
+          "precio14d": 434720,
+          "metodo": "calculadora",
+          "fuente": "https://tienda.aeropuertosargentina.com/producto/020140.html",
+          "visto": "2026-12-03",
+          "nota": "Frente a la terminal. Con recargo de diciembre."
+        },
+        {
+          "competidor": "McParking",
+          "producto": "McParking Costanera",
+          "destino": "aeroparque",
+          "incluyeTraslado": true,
+          "tipo": "satelite",
+          "cubierto": null,
+          "precio1d": 60000,
+          "precio3d": 112000,
+          "precio7d": 220000,
+          "precio14d": 328000,
+          "metodo": "calculadora",
+          "fuente": "https://mcparking.com.ar/es/estacionamiento-aeroparque-jorge-newbery.php",
+          "visto": "2026-12-03",
+          "nota": "Cuenta el día de entrada y el de salida (1 noche = 2 días). Te quedás con las llaves."
+        },
+        {
+          "competidor": "Airpark",
+          "producto": "Airpark Aeroparque",
+          "destino": "aeroparque",
+          "incluyeTraslado": true,
+          "tipo": "satelite",
+          "cubierto": true,
+          "precio1d": 47700,
+          "precio3d": 133100,
+          "precio7d": 266200,
+          "precio14d": 408200,
+          "metodo": "calculadora",
+          "fuente": "https://www.estacionamientoairpark.com/",
+          "visto": "2026-12-03",
+          "nota": "Techo de chapa. Traslado ida y vuelta."
+        },
+        {
+          "competidor": "McParking",
+          "producto": "Terminal Cruceros",
+          "destino": "cruceros",
+          "incluyeTraslado": true,
+          "tipo": "satelite",
+          "cubierto": null,
+          "precio1d": 80000,
+          "precio3d": 120000,
+          "precio7d": 240000,
+          "precio14d": null,
+          "metodo": "calculadora",
+          "fuente": "https://mcparking.com.ar/es/terminal-cruceros.php",
+          "visto": "2026-12-03",
+          "nota": "Servicio nuevo (oct-2026). 14 días: la calculadora dio un valor erróneo."
+        },
+        {
+          "competidor": "Airpark",
+          "producto": "Airpark Puerto Cruceros",
+          "destino": "cruceros",
+          "incluyeTraslado": true,
+          "tipo": "satelite",
+          "cubierto": true,
+          "precio1d": 67700,
+          "precio3d": 153100,
+          "precio7d": 286200,
+          "precio14d": 428200,
+          "metodo": "calculadora",
+          "fuente": "https://www.estacionamientoairpark.com/",
+          "visto": "2026-12-03",
+          "nota": "$20.000 más que su opción Aeroparque."
+        }
+      ]
+    }
+  ]
+}
