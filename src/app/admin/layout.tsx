@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: "/admin/scan", label: "Escáner", icon: "📷" },
   { href: "/admin/agenda", label: "Agenda", icon: "📋" },
   { href: "/admin/tarifas", label: "Tarifas", icon: "💰" },
+  { href: "/admin/competencia", label: "Competencia", icon: "🔎" },
   { href: "/admin/destinos", label: "Destinos", icon: "📍" },
   { href: "/admin/creditos", label: "Créditos", icon: "🎁" },
   { href: "/admin/settings", label: "Ajustes", icon: "⚙️" },
