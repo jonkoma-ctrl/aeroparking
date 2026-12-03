@@ -64,11 +64,12 @@ function proximaFecha(iso: string): string {
 
 function Dif({ v }: { v: number | null }) {
   if (v === null) return null;
-  const color = v > 5 ? "text-green-700" : v < -5 ? "text-red-600" : "text-brand-500";
+  const parejo = Math.abs(v) <= 5;
+  const color = parejo ? "text-gray-500" : v > 0 ? "text-green-700" : "text-red-600";
   return (
     <span className={`block text-[11px] font-semibold ${color}`}>
       {v > 0 ? "+" : ""}
-      {v} %
+      {v} %{parejo ? " · parejo" : ""}
     </span>
   );
 }
@@ -104,7 +105,7 @@ export default async function AdminCompetenciaPage() {
             </p>
           )}
           <p className="mt-1 text-xs text-brand-500">
-            El porcentaje es cuánto más (verde) o menos (rojo) cobra el otro que nosotros. Nuestros precios salen de la
+            El porcentaje es cuánto cobra el otro comparado con nosotros: <span className="font-semibold text-green-700">verde (+)</span> = el otro es más caro, nosotros más baratos; <span className="font-semibold text-red-600">rojo (−)</span> = el otro es más barato; <span className="font-semibold text-gray-500">gris</span> = parejo (menos de 5 % de diferencia). Nuestros precios salen de la
             tarifa cargada en <a href="/admin/tarifas" className="underline">Tarifas</a>, con ingreso a las 10:00.
           </p>
         </div>
