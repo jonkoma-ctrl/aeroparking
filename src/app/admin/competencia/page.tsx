@@ -48,6 +48,20 @@ async function nuestrosPrecios(slug: string, iconKey: string): Promise<Record<Es
   return out;
 }
 
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+/** "2026-12-03" -> "3 de diciembre de 2026" (sin pasar por Date, para no correr el día por zona horaria). */
+function fechaLarga(iso: string): string {
+  const [a, m, d] = iso.split("-").map(Number);
+  return `${d} de ${MESES[m - 1]} de ${a}`;
+}
+
+/** El relevamiento corre el día 3 de cada mes: el próximo es el 3 del mes siguiente al último. */
+function proximaFecha(iso: string): string {
+  const [a, m] = iso.split("-").map(Number);
+  return m === 12 ? `3 de enero de ${a + 1}` : `3 de ${MESES[m]} de ${a}`;
+}
+
 function Dif({ v }: { v: number | null }) {
   if (v === null) return null;
   const color = v > 5 ? "text-green-700" : v < -5 ? "text-red-600" : "text-brand-500";
@@ -80,8 +94,15 @@ export default async function AdminCompetenciaPage() {
           <h1 className="text-2xl font-bold text-brand-900">Competencia: precios del mercado</h1>
           <p className="mt-1 text-sm text-brand-500">
             Cuánto cobran los demás por la misma estadía, contra nuestra tarifa de hoy. Se releva una vez por mes.
-            {actual ? ` Último relevamiento: ${actual.fecha}.` : ""}
           </p>
+          {actual && (
+            <p className="mt-3 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs text-brand-700">
+              <span>
+                <span className="font-semibold">Última actualización:</span> {fechaLarga(actual.fecha)}
+              </span>
+              <span className="text-brand-400">Próxima: {proximaFecha(actual.fecha)}</span>
+            </p>
+          )}
           <p className="mt-1 text-xs text-brand-500">
             El porcentaje es cuánto más (verde) o menos (rojo) cobra el otro que nosotros. Nuestros precios salen de la
             tarifa cargada en <a href="/admin/tarifas" className="underline">Tarifas</a>, con ingreso a las 10:00.
