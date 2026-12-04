@@ -63,3 +63,26 @@ export function mediana(values: number[]): number | null {
   const m = Math.floor(s.length / 2);
   return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
 }
+
+/**
+ * Precio del estacionamiento oficial dentro de Aeroparque (tienda AA2000,
+ * "Estacionamiento Río") para N días, según el último relevamiento.
+ *
+ * Es una cuenta a la BAJA, para que el "Ahorrás" nunca exagere: AA2000 cobra
+ * menos por día cuanto más larga la estadía, así que para N días usamos el
+ * precio por día del tramo relevado inmediatamente MÁS LARGO (1, 3, 7 o 14).
+ * Más de 14 días o sin dato: null (no se muestra nada).
+ */
+export function referenciaOficialAeroparque(dias: number): { total: number; fecha: string } | null {
+  const actual = relevamientos()[0];
+  if (!actual || dias < 1 || dias > 14) return null;
+  const item = actual.items.find(
+    (i) => i.destino === "aeroparque" && /aeropuertos argentina/i.test(i.competidor) && /r[ií]o/i.test(i.producto)
+  );
+  if (!item) return null;
+  const tramo = ESTADIAS.find((d) => d >= dias);
+  if (!tramo) return null;
+  const precio = precioDe(item, tramo);
+  if (!precio) return null;
+  return { total: Math.round((precio / tramo) * dias), fecha: actual.fecha };
+}

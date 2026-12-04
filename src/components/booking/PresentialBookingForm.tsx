@@ -204,6 +204,8 @@ export function PresentialBookingForm({
   // Total a pagar (lo calcula el servidor con la misma cuenta con que cobra)
   const [total, setTotal] = useState<number | null>(null);
   const [totalError, setTotalError] = useState(false);
+  // Cuánto se ahorra contra el estacionamiento oficial (sólo Aeroparque)
+  const [ahorro, setAhorro] = useState<number | null>(null);
 
   // Total en vivo: apenas hay fechas pedimos el precio al servidor (la misma
   // cuenta con la que se cobra). Sin horas todavía, usamos la misma hora en
@@ -213,6 +215,7 @@ export function PresentialBookingForm({
     if (!form.startDate || !form.endDate || form.endDate < form.startDate) {
       setTotal(null);
       setTotalError(false);
+      setAhorro(null);
       return;
     }
     let cancelled = false;
@@ -231,6 +234,7 @@ export function PresentialBookingForm({
         if (cancelled) return;
         if (typeof d.total === "number" && d.total > 0) setTotal(d.total);
         else setTotalError(true);
+        setAhorro(d.ahorro && typeof d.ahorro.monto === "number" ? d.ahorro.monto : null);
       })
       .catch(() => !cancelled && setTotalError(true));
     return () => {
@@ -652,6 +656,11 @@ export function PresentialBookingForm({
                   <div className="text-xs leading-tight text-brand-600">
                     {totalIsApprox ? "Total estimado" : "Total"}
                     <span className="block text-[11px] text-brand-400">Traslado ida y vuelta incluido</span>
+                    {ahorro ? (
+                      <span className="block text-[11px] font-semibold text-green-700">
+                        Ahorrás {formatPrice(ahorro)} frente al estacionamiento oficial del aeropuerto
+                      </span>
+                    ) : null}
                   </div>
                   <div className="font-display text-2xl font-extrabold tabular-nums text-brand-900">{formatPrice(total)}</div>
                 </>
@@ -668,7 +677,9 @@ export function PresentialBookingForm({
                 <div className="flex items-center justify-between gap-3">
                   <div className="text-xs leading-tight text-brand-600">
                     {totalIsApprox ? "Total estimado" : "Total"}
-                    <span className="block text-[11px] font-semibold text-green-700">Traslado ida y vuelta incluido</span>
+                    <span className="block text-[11px] font-semibold text-green-700">
+                      {ahorro ? `Ahorrás ${formatPrice(ahorro)} vs. el oficial` : "Traslado ida y vuelta incluido"}
+                    </span>
                   </div>
                   <div className="font-display text-2xl font-extrabold tabular-nums text-brand-900">{formatPrice(total)}</div>
                 </div>
@@ -1010,6 +1021,11 @@ export function PresentialBookingForm({
                   <p className="mt-1 text-xs text-brand-500">
                     Estacionamiento en BA Ferial + traslado ida y vuelta.
                   </p>
+                  {ahorro ? (
+                    <p className="mt-2 text-sm font-semibold text-green-700">
+                      Ahorrás {formatPrice(ahorro)} frente al estacionamiento oficial del aeropuerto.
+                    </p>
+                  ) : null}
                   {totalError && (
                     <p className="mt-2 text-sm text-red-600">
                       No encontramos una tarifa para esas fechas. Escribinos por WhatsApp y te ayudamos.
