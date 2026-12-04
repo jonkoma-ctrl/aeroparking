@@ -655,7 +655,7 @@ export function PresentialBookingForm({
                 <>
                   <div className="text-xs leading-tight text-brand-600">
                     {totalIsApprox ? "Total estimado" : "Total"}
-                    <span className="block text-[11px] text-brand-400">Traslado ida y vuelta incluido</span>
+                    <span className="block text-[11px] text-brand-400">Bajo techo · traslado ida y vuelta incluido</span>
                     {ahorro ? (
                       <span className="block text-[11px] font-semibold text-green-700">
                         Ahorrás {formatPrice(ahorro)} frente al estacionamiento oficial del aeropuerto
@@ -677,9 +677,12 @@ export function PresentialBookingForm({
                 <div className="flex items-center justify-between gap-3">
                   <div className="text-xs leading-tight text-brand-600">
                     {totalIsApprox ? "Total estimado" : "Total"}
-                    <span className="block text-[11px] font-semibold text-green-700">
-                      {ahorro ? `Ahorrás ${formatPrice(ahorro)} vs. el oficial` : "Traslado ida y vuelta incluido"}
-                    </span>
+                    <span className="block text-[11px] text-brand-400">Bajo techo · traslado incluido</span>
+                    {ahorro ? (
+                      <span className="block text-[11px] font-semibold text-green-700">
+                        Ahorrás {formatPrice(ahorro)} vs. el oficial
+                      </span>
+                    ) : null}
                   </div>
                   <div className="font-display text-2xl font-extrabold tabular-nums text-brand-900">{formatPrice(total)}</div>
                 </div>
@@ -1019,7 +1022,7 @@ export function PresentialBookingForm({
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-brand-500">
-                    Estacionamiento en BA Ferial + traslado ida y vuelta.
+                    Estacionamiento bajo techo en BA Ferial + traslado ida y vuelta.
                   </p>
                   {ahorro ? (
                     <p className="mt-2 text-sm font-semibold text-green-700">
