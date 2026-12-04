@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { reservationTotalFor } from "@/lib/reservation-total";
+import { calculateDays } from "@/lib/pricing";
+import { referenciaOficialAeroparque } from "@/lib/competencia";
 
 export const dynamic = "force-dynamic";
 
@@ -22,5 +24,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Fechas inválidas" }, { status: 400 });
   }
   const total = await reservationTotalFor(destination, serviceType, start, end);
-  return NextResponse.json({ total });
+  // Ahorro contra el estacionamiento oficial de Aeroparque: sólo si es real
+  // (al menos 5 % y $2.000), redondeado hacia abajo al millar.
+  let ahorro: { monto: number; relevado: string } | null = null;
+  if (destination === "aeroparque" && total > 0) {
+    const ref = referenciaOficialAeroparque(calculateDays(start, end));
+    if (ref && ref.total > total * 1.05 && ref.total - total >= 2000) {
+      ahorro = { monto: Math.floor((ref.total - total) / 1000) * 1000, relevado: ref.fecha };
+    }
+  }
+  return NextResponse.json({ total, ahorro });
 }
