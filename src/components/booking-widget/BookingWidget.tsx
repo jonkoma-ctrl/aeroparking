@@ -7,6 +7,7 @@ import { formatPrice } from "@/lib/utils";
 import { trackWidgetEvent } from "@/lib/analytics";
 import { encodePrefill } from "@/lib/booking-prefill";
 import type { Destino, ServiceType, QuoteResult, DurationDiscount } from "@/lib/pricing";
+import DateInput from "@/components/ui/DateInput";
 
 type Variant = "hero" | "compact" | "embedded";
 
@@ -155,11 +156,10 @@ export function BookingWidget({
                 <label className="mb-1 block text-xs font-medium text-brand-500">
                   <Calendar className="mr-1 inline h-3.5 w-3.5" /> Ingreso
                 </label>
-                <input
-                  type="date"
+                <DateInput
                   value={ingreso}
                   min={today}
-                  onChange={(e) => { setIngreso(e.target.value); markInteraction(); }}
+                  onChange={(v) => { setIngreso(v); markInteraction(); }}
                   className="w-full rounded-lg border border-brand-200 px-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
                 />
               </div>
@@ -167,11 +167,10 @@ export function BookingWidget({
                 <label className="mb-1 block text-xs font-medium text-brand-500">
                   <Calendar className="mr-1 inline h-3.5 w-3.5" /> Retiro
                 </label>
-                <input
-                  type="date"
+                <DateInput
                   value={retiro}
                   min={ingreso || today}
-                  onChange={(e) => { setRetiro(e.target.value); markInteraction(); }}
+                  onChange={(v) => { setRetiro(v); markInteraction(); }}
                   className="w-full rounded-lg border border-brand-200 px-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
                 />
               </div>

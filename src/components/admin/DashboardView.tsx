@@ -19,6 +19,7 @@ import { formatPrice } from "@/lib/utils";
 import { ORIGIN_LABELS, type ReservationOrigin } from "@/lib/reservation-origin";
 import type { DeltaKPIBlock, DayBucket, DestinationBucket } from "@/lib/dashboard-stats";
 import { Calendar, TrendingUp, TrendingDown, Car, AlertTriangle, XCircle } from "lucide-react";
+import DateInput from "@/components/ui/DateInput";
 
 interface Props {
   kpis: DeltaKPIBlock;
@@ -126,19 +127,17 @@ export function DashboardView({
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <label className="mb-1 block text-xs font-medium text-brand-600">Desde</label>
-            <input
-              type="date"
+            <DateInput
               value={pendingFrom}
-              onChange={(e) => setPendingFrom(e.target.value)}
+              onChange={(v) => setPendingFrom(v)}
               className="rounded border border-brand-200 px-3 py-2 text-sm"
             />
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-brand-600">Hasta</label>
-            <input
-              type="date"
+            <DateInput
               value={pendingTo}
-              onChange={(e) => setPendingTo(e.target.value)}
+              onChange={(v) => setPendingTo(v)}
               className="rounded border border-brand-200 px-3 py-2 text-sm"
             />
           </div>
