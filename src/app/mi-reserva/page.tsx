@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Loader2, Mail, Car, CalendarPlus, XCircle, QrCode, CreditCard } from "lucide-react";
 import { formatDate, getStatusLabel, getStatusColor, formatPrice } from "@/lib/utils";
 import { CONTACT, CANCEL_REFUND_HOURS, CRUISE_TERMINAL } from "@/lib/constants";
+import DateInput from "@/components/ui/DateInput";
 
 interface ReservationData {
   id: string;
@@ -297,7 +298,7 @@ function MiReservaContent() {
               <Box>
                 <label className="block text-sm font-medium text-brand-700">
                   Nueva fecha de retiro
-                  <input type="date" value={newEnd} onChange={(e) => { setNewEnd(e.target.value); fetchQuote(e.target.value); }} className="mt-1 w-full rounded-xl border border-brand-200 px-4 py-3 text-brand-900" />
+                  <DateInput value={newEnd} onChange={(v) => { setNewEnd(v); fetchQuote(v); }} className="mt-1 w-full rounded-xl border border-brand-200 px-4 py-3 text-brand-900" />
                 </label>
                 {quote && (
                   <p className="rounded-xl bg-brand-50 p-3 text-sm text-brand-800">

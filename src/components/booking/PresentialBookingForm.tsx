@@ -37,6 +37,7 @@ import { readGaIds } from "@/lib/ga-cookies";
 import { readMetaIds } from "@/lib/meta-cookies";
 import { trackWidgetEvent } from "@/lib/analytics";
 import { cleanBusinessName, formatCuit, isValidBusinessName, isValidCuit } from "@/lib/invoice";
+import DateInput from "@/components/ui/DateInput";
 
 // Mapeo iconKey (DB) → componente Lucide
 const ICON_BY_KEY: Record<string, typeof Plane> = {
@@ -708,11 +709,10 @@ export function PresentialBookingForm({
                 />
                 <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   <Field label="Fecha de ingreso" error={errors.startDate}>
-                    <input
-                      type="date"
+                    <DateInput
                       min={minDate}
                       value={form.startDate}
-                      onChange={(e) => update("startDate", e.target.value)}
+                      onChange={(v) => update("startDate", v)}
                       className={inputClass(!!errors.startDate)}
                     />
                   </Field>
@@ -725,11 +725,10 @@ export function PresentialBookingForm({
                     />
                   </Field>
                   <Field label="Fecha de retiro" error={errors.endDate}>
-                    <input
-                      type="date"
+                    <DateInput
                       min={form.startDate || minDate}
                       value={form.endDate}
-                      onChange={(e) => update("endDate", e.target.value)}
+                      onChange={(v) => update("endDate", v)}
                       className={inputClass(!!errors.endDate)}
                     />
                   </Field>

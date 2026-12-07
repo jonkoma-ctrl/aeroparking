@@ -14,6 +14,7 @@ import { AeroparqueStatusButton } from "./AeroparqueStatusButton";
 import { AdminStatusButton } from "../reservas/AdminStatusButton";
 import { UNPAID_STATUSES } from "@/lib/mp";
 import { getReservationOrigin, type ReservationOrigin } from "@/lib/reservation-origin";
+import DateInput from "@/components/ui/DateInput";
 
 export const metadata: Metadata = {
   title: `Admin — Agenda — ${BRAND_NAME}`,
@@ -176,8 +177,7 @@ export default async function AdminAgendaPage({
             )}
             <div>
               <label className="block text-xs text-brand-500 mb-1">Desde</label>
-              <input
-                type="date"
+              <DateInput
                 name="from"
                 defaultValue={fromDate}
                 className="rounded-md border border-brand-200 px-2 py-1.5 text-sm"
@@ -185,8 +185,7 @@ export default async function AdminAgendaPage({
             </div>
             <div>
               <label className="block text-xs text-brand-500 mb-1">Hasta</label>
-              <input
-                type="date"
+              <DateInput
                 name="to"
                 defaultValue={toDate}
                 className="rounded-md border border-brand-200 px-2 py-1.5 text-sm"
