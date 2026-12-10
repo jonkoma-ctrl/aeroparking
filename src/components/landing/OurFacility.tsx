@@ -23,11 +23,13 @@ const sidePhotos = [
     sub: "Personal propio uniformado",
   },
   {
-    url: "/fotos/combi-kingpark-v2.jpg",
-    alt: "Furgoneta de traslado al aeropuerto cargando equipaje",
+    // Foto real de BA Ferial (Isabel, 02-12-2026): cartel «Cruceros / Estadías»
+    // y, al fondo, la salida «Estacionamiento larga estadía Aeroparque».
+    url: "/fotos/salida-traslado-ba-ferial.jpg",
+    alt: "Cartel Cruceros y Estadías y salida al estacionamiento de larga estadía Aeroparque en BA Ferial",
     icon: Truck,
-    label: "Traslado en vehículos propios",
-    sub: "Muchas frecuencias, ida y vuelta",
+    label: "Traslado ida y vuelta",
+    sub: "Incluido en la reserva",
   },
 ];
 
