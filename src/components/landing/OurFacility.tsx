@@ -16,11 +16,12 @@ const heroPhoto = {
 
 const sidePhotos = [
   {
-    url: "/fotos/recepcion-kingpark.jpg",
-    alt: "Personal recibiendo al cliente al llegar",
+    // Foto real del ingreso con las cabinas (Isabel, 02-12-2026), retocada.
+    url: "/fotos/ingreso-ba-ferial.jpg",
+    alt: "Ingreso al estacionamiento de BA Ferial con las cabinas de recepción",
     icon: UserCheck,
-    label: "Recepción personalizada",
-    sub: "Personal propio uniformado",
+    label: "Recepción al llegar",
+    sub: "En el ingreso de BA Ferial",
   },
   {
     // Foto real de BA Ferial (Isabel, 02-12-2026): cartel «Cruceros / Estadías»
