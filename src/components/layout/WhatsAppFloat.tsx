@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 /**
  * Botón flotante de WhatsApp siempre visible. En Argentina es estándar y
@@ -10,6 +11,7 @@ import { usePathname } from "next/navigation";
 export function WhatsAppFloat({ phone = "5491131606994" }: { phone?: string }) {
   // En el panel del equipo no va: es el botón de consultas de los clientes.
   const pathname = usePathname() || "/";
+  const tapado = useTapaCotizador(pathname);
   if (pathname.startsWith("/admin")) return null;
   const message = encodeURIComponent("Hola! Te consulto por una reserva en KingPark.");
   return (
@@ -18,7 +20,9 @@ export function WhatsAppFloat({ phone = "5491131606994" }: { phone?: string }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Consultá por WhatsApp"
-      className="group fixed bottom-5 right-5 z-40 print:hidden flex h-14 w-14 items-center justify-center rounded-full bg-[#25d366] shadow-elevated transition-transform hover:scale-110 hover:bg-[#1ebe5a] sm:bottom-6 sm:right-6 sm:h-16 sm:w-16"
+      className={`group fixed bottom-5 right-5 z-40 print:hidden flex ${tapado ? "pointer-events-none opacity-0" : "opacity-100"} transition-[opacity,transform] h-14 w-14 items-center justify-center rounded-full bg-[#25d366] shadow-elevated hover:scale-110 hover:bg-[#1ebe5a] sm:bottom-6 sm:right-6 sm:h-16 sm:w-16`}
+      aria-hidden={tapado || undefined}
+      tabIndex={tapado ? -1 : undefined}
     >
       {/* WhatsApp SVG */}
       <svg
@@ -36,4 +40,69 @@ export function WhatsAppFloat({ phone = "5491131606994" }: { phone?: string }) {
       </span>
     </Link>
   );
+}
+
+/**
+ * En el celular el botón queda encima de los botones del cotizador
+ * («Calcular tarifa», «Continuar con la reserva»), que ocupan todo el ancho.
+ * Se esconde sólo mientras uno de esos botones (marcados con
+ * data-oculta-whatsapp) pasa por la franja de abajo de la pantalla, donde vive
+ * el botón flotante. En pantallas anchas no se toca.
+ */
+const FRANJA_PX = 100;
+
+function useTapaCotizador(pathname: string): boolean {
+  const [tapado, setTapado] = useState(false);
+  useEffect(() => {
+    setTapado(false);
+    const celular = window.matchMedia("(max-width: 639px)");
+    const visibles = new Set<Element>();
+    let observer: IntersectionObserver | null = null;
+    const observados = new Set<Element>();
+
+    function armar() {
+      observer?.disconnect();
+      observados.clear();
+      visibles.clear();
+      const arriba = Math.max(0, window.innerHeight - FRANJA_PX);
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) visibles.add(e.target);
+            else visibles.delete(e.target);
+          }
+          setTapado(celular.matches && visibles.size > 0);
+        },
+        { rootMargin: `-${arriba}px 0px 0px 0px` },
+      );
+      vigilarNuevos();
+    }
+    function vigilarNuevos() {
+      for (const el of observados) {
+        if (!el.isConnected) {
+          observados.delete(el);
+          observer?.unobserve(el);
+          if (visibles.delete(el)) setTapado(celular.matches && visibles.size > 0);
+        }
+      }
+      document.querySelectorAll("[data-oculta-whatsapp]").forEach((el) => {
+        if (!observados.has(el)) {
+          observados.add(el);
+          observer?.observe(el);
+        }
+      });
+    }
+
+    armar();
+    // El botón «Continuar» aparece recién después de cotizar.
+    const mutaciones = new MutationObserver(vigilarNuevos);
+    mutaciones.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("resize", armar);
+    return () => {
+      observer?.disconnect();
+      mutaciones.disconnect();
+      window.removeEventListener("resize", armar);
+    };
+  }, [pathname]);
+  return tapado;
 }

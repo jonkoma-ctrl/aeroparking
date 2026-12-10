@@ -96,26 +96,27 @@ export function Analytics() {
         <div
           role="region"
           aria-label="Aviso de cookies"
-          className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-2xl rounded-2xl bg-white p-4 shadow-elevated ring-1 ring-brand-100 print:hidden sm:flex sm:items-center sm:gap-4"
+          className="fixed inset-x-2 bottom-2 z-50 mx-auto flex max-w-2xl items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-elevated ring-1 ring-brand-100 print:hidden sm:inset-x-3 sm:bottom-3 sm:gap-4 sm:p-4"
         >
-          <p className="text-sm text-brand-700">
-            Usamos cookies para medir las visitas y nuestros anuncios.{" "}
+          {/* En el celular va en una sola franja finita: alta, tapaba el botón «Calcular tarifa». */}
+          <p className="min-w-0 flex-1 text-xs leading-snug text-brand-700 sm:text-sm">
+            Usamos cookies para medir visitas y anuncios.{" "}
             <Link href="/privacidad" className="font-semibold text-brand-600 underline underline-offset-2">
-              Ver privacidad
+              Privacidad
             </Link>
           </p>
-          <div className="mt-3 flex shrink-0 gap-2 sm:mt-0">
+          <div className="flex shrink-0 gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={reject}
-              className="flex-1 rounded-full px-4 py-2 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50 sm:flex-none"
+              className="rounded-full px-3 py-1.5 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50 sm:px-4 sm:py-2 sm:text-sm"
             >
               Rechazar
             </button>
             <button
               type="button"
               onClick={accept}
-              className="flex-1 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 sm:flex-none"
+              className="rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 sm:px-4 sm:py-2 sm:text-sm"
             >
               Aceptar
             </button>
