@@ -881,6 +881,8 @@ export function PresentialBookingForm({
                       type="text"
                       value={form.firstName}
                       onChange={(e) => update("firstName", e.target.value)}
+                      autoComplete="given-name"
+                      autoCapitalize="words"
                       className={inputClass(!!errors.firstName)}
                     />
                   </Field>
@@ -889,6 +891,8 @@ export function PresentialBookingForm({
                       type="text"
                       value={form.lastName}
                       onChange={(e) => update("lastName", e.target.value)}
+                      autoComplete="family-name"
+                      autoCapitalize="words"
                       className={inputClass(!!errors.lastName)}
                     />
                   </Field>
@@ -898,6 +902,8 @@ export function PresentialBookingForm({
                     type="email"
                     value={form.email}
                     onChange={(e) => update("email", e.target.value)}
+                    autoComplete="email"
+                    inputMode="email"
                     placeholder="tu@email.com"
                     className={inputClass(!!errors.email)}
                   />
@@ -911,6 +917,8 @@ export function PresentialBookingForm({
                     type="tel"
                     value={form.phone}
                     onChange={(e) => update("phone", e.target.value)}
+                    autoComplete="tel"
+                    inputMode="tel"
                     placeholder="11 1234 5678"
                     className={inputClass(!!errors.phone)}
                   />
