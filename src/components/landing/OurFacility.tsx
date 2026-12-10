@@ -6,11 +6,12 @@ import { Reveal } from "@/components/ui/Reveal";
  * uniforme: foto grande a la izquierda + 2 chicas apiladas a la derecha.
  */
 const heroPhoto = {
-  url: "https://sdpvjoczsukegmpi.public.blob.vercel-storage.com/facility/sector-cubierto.png",
-  alt: "Sector cubierto de estacionamiento con cámaras de seguridad",
+  // Foto real del sector cubierto en BA Ferial (Isabel, 02-12-2026).
+  url: "/fotos/sector-cubierto-ba-ferial.jpg",
+  alt: "Autos estacionados en el sector cubierto de BA Ferial",
   icon: Camera,
   label: "Sector cubierto",
-  sub: "Vigilancia 24h con cámaras",
+  sub: "Vigilancia las 24 horas",
 };
 
 const sidePhotos = [
@@ -22,11 +23,13 @@ const sidePhotos = [
     sub: "Personal propio uniformado",
   },
   {
-    url: "/fotos/combi-kingpark-v2.jpg",
-    alt: "Furgoneta de traslado al aeropuerto cargando equipaje",
+    // Foto real de BA Ferial (Isabel, 02-12-2026): cartel «Cruceros / Estadías»
+    // y, al fondo, la salida «Estacionamiento larga estadía Aeroparque».
+    url: "/fotos/salida-traslado-ba-ferial.jpg",
+    alt: "Cartel Cruceros y Estadías y salida al estacionamiento de larga estadía Aeroparque en BA Ferial",
     icon: Truck,
-    label: "Traslado en vehículos propios",
-    sub: "Muchas frecuencias, ida y vuelta",
+    label: "Traslado ida y vuelta",
+    sub: "Incluido en la reserva",
   },
 ];
 
