@@ -6,11 +6,12 @@ import { Reveal } from "@/components/ui/Reveal";
  * uniforme: foto grande a la izquierda + 2 chicas apiladas a la derecha.
  */
 const heroPhoto = {
-  url: "https://sdpvjoczsukegmpi.public.blob.vercel-storage.com/facility/sector-cubierto.png",
-  alt: "Sector cubierto de estacionamiento con cámaras de seguridad",
+  // Foto real del sector cubierto en BA Ferial (Isabel, 02-12-2026).
+  url: "/fotos/sector-cubierto-ba-ferial.jpg",
+  alt: "Autos estacionados en el sector cubierto de BA Ferial",
   icon: Camera,
   label: "Sector cubierto",
-  sub: "Vigilancia 24h con cámaras",
+  sub: "Vigilancia las 24 horas",
 };
 
 const sidePhotos = [
