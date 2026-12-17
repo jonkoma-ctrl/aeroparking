@@ -129,6 +129,7 @@ export async function POST(req: NextRequest) {
         departureFlight: data.departureFlight || null,
         arrivalAirline: data.arrivalAirline || null,
         arrivalFlight: data.arrivalFlight || null,
+        arrivalTerminal: data.arrivalTerminal || null,
         cruiseLine: data.cruiseLine || null,
         terminal: data.terminal || null,
         notes: withInvoiceANote(

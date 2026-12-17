@@ -157,7 +157,7 @@ export default async function DiaPage({ searchParams }: PageProps) {
                 const hora = (tipo === "salidas" ? r.arrivalTime : r.checkInTime) || "—";
                 const done = tipo === "salidas" ? !!r.checkedOutAt : !!r.checkedInAt;
                 const vuelo = tipo === "salidas"
-                  ? [r.arrivalAirline, r.arrivalFlight].filter(Boolean).join(" ")
+                  ? [r.arrivalTerminal === "internacional" ? "Int." : r.arrivalTerminal === "nacional" ? "Nac." : "", r.arrivalAirline, r.arrivalFlight].filter(Boolean).join(" ")
                   : [r.departureAirline, r.departureFlight].filter(Boolean).join(" ");
                 return (
                   <tr key={r.id} className="align-top">

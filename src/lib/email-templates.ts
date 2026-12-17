@@ -41,6 +41,7 @@ export interface ReservationEmailData {
   departureFlight?: string | null;
   arrivalAirline?: string | null;
   arrivalFlight?: string | null;
+  arrivalTerminal?: string | null;
   price?: number | null;
   /** Path firmado a "Mi reserva" (ver lib/reservation-access.ts). */
   managePath?: string;
@@ -165,8 +166,8 @@ function reservationTable(data: ReservationEmailData): string {
   if (!isCruceros && (data.departureAirline || data.departureFlight)) {
     rows += row("Vuelo salida", [data.departureAirline, data.departureFlight].filter(Boolean).join(" "));
   }
-  if (!isCruceros && (data.arrivalAirline || data.arrivalFlight)) {
-    rows += row("Vuelo arribo", [data.arrivalAirline, data.arrivalFlight].filter(Boolean).join(" "));
+  if (!isCruceros && (data.arrivalAirline || data.arrivalFlight || data.arrivalTerminal)) {
+    rows += row("Vuelo arribo", [data.arrivalTerminal === "internacional" ? "Arribos internacionales" : data.arrivalTerminal === "nacional" ? "Arribos nacionales" : "", data.arrivalAirline, data.arrivalFlight].filter(Boolean).join(" · "));
   }
   if (data.passengers) {
     rows += row("Pasajeros", String(data.passengers));
@@ -412,7 +413,7 @@ export function buildAdminNotificationEmail(data: AdminNotificationData): string
       ${row("Vehículo", `${data.licensePlate} — ${data.carBrand} ${data.carModel}`)}
       ${data.passengers ? row("Pasajeros", String(data.passengers)) : ""}
       ${data.departureAirline || data.departureFlight ? row("Vuelo salida", [data.departureAirline, data.departureFlight].filter(Boolean).join(" ")) : ""}
-      ${data.arrivalAirline || data.arrivalFlight ? row("Vuelo arribo", [data.arrivalAirline, data.arrivalFlight].filter(Boolean).join(" ")) : ""}
+      ${data.arrivalAirline || data.arrivalFlight || data.arrivalTerminal ? row("Vuelo arribo", [data.arrivalTerminal === "internacional" ? "Arribos internacionales" : data.arrivalTerminal === "nacional" ? "Arribos nacionales" : "", data.arrivalAirline, data.arrivalFlight].filter(Boolean).join(" · ")) : ""}
       ${data.price ? row("Total pagado (Mercado Pago)", formatPrice(data.price)) : ""}
       ${data.channel ? row("Canal", data.channel) : ""}
     </table>

@@ -40,6 +40,7 @@ function emailDataFor(r: AeroparqueReservation) {
     departureFlight: r.departureFlight,
     arrivalAirline: r.arrivalAirline,
     arrivalFlight: r.arrivalFlight,
+    arrivalTerminal: r.arrivalTerminal,
     passengers: r.passengers,
     price: r.paidAmount ?? r.price ?? null,
     qrToken: r.qrToken,
