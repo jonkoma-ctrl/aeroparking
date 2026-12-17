@@ -111,6 +111,7 @@ export const presentialReservationSchema = z
     departureFlight: z.string().max(20).optional().or(z.literal("")),
     arrivalAirline: z.string().max(40).optional().or(z.literal("")),
     arrivalFlight: z.string().max(20).optional().or(z.literal("")),
+    arrivalTerminal: z.enum(["nacional", "internacional"]).optional().or(z.literal("")),
 
     // Crucero (Puerto)
     cruiseLine: z.string().max(60).optional().or(z.literal("")),

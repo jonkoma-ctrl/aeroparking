@@ -72,6 +72,7 @@ model AeroparqueReservation {
   departureFlight     String?
   arrivalAirline      String?
   arrivalFlight       String?
+  arrivalTerminal     String?  // "nacional" | "internacional" — arribos del regreso (Aeroparque)
   arrivalTime         String?
   checkInTime         String?
   passengers          Int?

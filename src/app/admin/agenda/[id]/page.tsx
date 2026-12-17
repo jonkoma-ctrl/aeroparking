@@ -160,7 +160,7 @@ export default async function ReservationDetailPage({
             </section>
 
             {/* Vuelos */}
-            {(r.departureAirline || r.departureFlight || r.arrivalAirline || r.arrivalFlight) && (
+            {(r.departureAirline || r.departureFlight || r.arrivalAirline || r.arrivalFlight || r.arrivalTerminal) && (
               <section>
                 <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-brand-400">
                   Vuelos
@@ -172,10 +172,10 @@ export default async function ReservationDetailPage({
                       value={`${[r.departureAirline, r.departureFlight].filter(Boolean).join(" ")}${r.departureFlightDate ? ` — ${formatDate(r.departureFlightDate)}` : ""}`}
                     />
                   )}
-                  {(r.arrivalAirline || r.arrivalFlight) && (
+                  {(r.arrivalAirline || r.arrivalFlight || r.arrivalTerminal) && (
                     <Row
                       label="Arribo"
-                      value={`${[r.arrivalAirline, r.arrivalFlight].filter(Boolean).join(" ")}${r.arrivalTime ? ` — ${r.arrivalTime} hs` : ""}`}
+                      value={`${[r.arrivalTerminal === "internacional" ? "Arribos internacionales" : r.arrivalTerminal === "nacional" ? "Arribos nacionales" : "", r.arrivalAirline, r.arrivalFlight].filter(Boolean).join(" · ")}${r.arrivalTime ? ` — ${r.arrivalTime} hs` : ""}`}
                     />
                   )}
                 </dl>

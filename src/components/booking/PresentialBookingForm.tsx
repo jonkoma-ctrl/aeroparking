@@ -96,6 +96,7 @@ interface FormState {
   departureFlight: string;
   arrivalAirline: string;
   arrivalFlight: string;
+  arrivalTerminal: "" | "nacional" | "internacional";
   cruiseLine: string;
   terminal: string;
 
@@ -123,6 +124,7 @@ const initialState: FormState = {
   departureFlight: "",
   arrivalAirline: "",
   arrivalFlight: "",
+  arrivalTerminal: "",
   cruiseLine: "",
   terminal: CRUISE_TERMINAL.name, // única terminal: va fija
   firstName: "",
@@ -259,7 +261,7 @@ export function PresentialBookingForm({
     setErrors({});
     const tripDone = isCruceros
       ? form.cruiseLine.trim().length >= 2 && form.terminal.trim().length > 0
-      : !!(form.departureAirline && form.departureFlight && form.arrivalAirline && form.arrivalFlight);
+      : !!(form.departureAirline && form.departureFlight && form.arrivalTerminal);
     if (step > 3 && !tripDone) setStep(3);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [destino]);
@@ -346,10 +348,11 @@ export function PresentialBookingForm({
           stepErrors.departureAirline = "Indicá la aerolínea de salida";
         if (!form.departureFlight || form.departureFlight.trim().length < 2)
           stepErrors.departureFlight = "Indicá el número de vuelo de salida";
-        if (!form.arrivalAirline || form.arrivalAirline.trim().length < 2)
-          stepErrors.arrivalAirline = "Indicá la aerolínea de regreso";
-        if (!form.arrivalFlight || form.arrivalFlight.trim().length < 2)
-          stepErrors.arrivalFlight = "Indicá el número de vuelo de regreso";
+        // Regreso: alcanza con saber si llega por arribos nacionales o
+        // internacionales (la hora ya la da la hora de retiro). Aerolínea y
+        // número de vuelo son opcionales (pedido de Jon, 17-12-2026).
+        if (!form.arrivalTerminal)
+          stepErrors.arrivalTerminal = "Indicá si volvés en un vuelo nacional o internacional";
       }
     }
 
@@ -424,6 +427,7 @@ export function PresentialBookingForm({
       departureFlight: form.departureFlight.trim() || "",
       arrivalAirline: form.arrivalAirline.trim() || "",
       arrivalFlight: form.arrivalFlight.trim() || "",
+      arrivalTerminal: form.arrivalTerminal,
       cruiseLine: form.cruiseLine.trim() || "",
       terminal: form.terminal.trim() || "",
       notes: form.notes.trim() || "",
@@ -842,8 +846,31 @@ export function PresentialBookingForm({
                     <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-brand-500">
                       Vuelo de regreso
                     </p>
+                    <Field label="¿Llegás por arribos nacionales o internacionales?" error={errors.arrivalTerminal}>
+                      <div className="grid grid-cols-2 gap-2" role="radiogroup">
+                        {(["nacional", "internacional"] as const).map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            role="radio"
+                            aria-checked={form.arrivalTerminal === t}
+                            onClick={() => update("arrivalTerminal", t)}
+                            className={`rounded-xl px-3 py-3 text-sm font-semibold ring-1 transition-colors ${
+                              form.arrivalTerminal === t
+                                ? "bg-brand-600 text-white ring-brand-600"
+                                : "bg-white text-brand-800 ring-brand-200 hover:bg-brand-50"
+                            }`}
+                          >
+                            {t === "nacional" ? "Nacional" : "Internacional"}
+                          </button>
+                        ))}
+                      </div>
+                    </Field>
+                    <p className="text-xs text-brand-500">
+                      La hora de llegada es la hora de retiro que elegiste. Aerolínea y número de vuelo son opcionales.
+                    </p>
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <Field label="Aerolínea" error={errors.arrivalAirline}>
+                      <Field label="Aerolínea (opcional)" error={errors.arrivalAirline}>
                         <input
                           type="text"
                           value={form.arrivalAirline}
@@ -852,7 +879,7 @@ export function PresentialBookingForm({
                           className={inputClass(!!errors.arrivalAirline)}
                         />
                       </Field>
-                      <Field label="Número de vuelo" error={errors.arrivalFlight}>
+                      <Field label="Número de vuelo (opcional)" error={errors.arrivalFlight}>
                         <input
                           type="text"
                           value={form.arrivalFlight}
@@ -1007,11 +1034,15 @@ export function PresentialBookingForm({
                   form.departureFlight ||
                   form.arrivalAirline ||
                   form.arrivalFlight ||
+                  form.arrivalTerminal ||
                   form.cruiseLine ||
                   form.terminal) && (
                   <SummarySection title={isCruceros ? "Crucero" : "Vuelo"}>
                     {form.departureAirline && <Row label="Aerolínea salida" value={form.departureAirline} />}
                     {form.departureFlight && <Row label="Vuelo salida" value={form.departureFlight} />}
+                    {form.arrivalTerminal && (
+                      <Row label="Regreso por" value={form.arrivalTerminal === "nacional" ? "Arribos nacionales" : "Arribos internacionales"} />
+                    )}
                     {form.arrivalAirline && <Row label="Aerolínea regreso" value={form.arrivalAirline} />}
                     {form.arrivalFlight && <Row label="Vuelo regreso" value={form.arrivalFlight} />}
                     {form.cruiseLine && <Row label="Naviera" value={form.cruiseLine} />}
