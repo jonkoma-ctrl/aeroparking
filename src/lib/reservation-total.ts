@@ -6,8 +6,8 @@ import { calculateDays, priceForDays, type PriceTier } from "@/lib/pricing";
  * Es la única cuenta que se usa para cobrar: la llama el endpoint que crea
  * la reserva y el que muestra el total en el resumen del formulario.
  *
- * - Con grilla de precios: precio del tramo por días calendario.
- * - Sin grilla: días calendario × precio (el día de retiro cubre hasta las 23:59).
+ * - Con grilla de precios: precio del tramo por estadías (24 h + 4 h de tolerancia).
+ * - Sin grilla: estadías × precio (24 h + 4 h de tolerancia, ver calculateDays).
  * Devuelve 0 si no hay tarifa activa.
  */
 export async function reservationTotalFor(

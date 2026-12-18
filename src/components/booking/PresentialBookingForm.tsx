@@ -1193,7 +1193,7 @@ function TrustStrip({ showFlightDelay }: { showFlightDelay: boolean }) {
     { icon: RotateCcw, text: "Cancelás con devolución del 100 % hasta 24 h antes" },
   ];
   if (showFlightDelay) {
-    items.push({ icon: Clock, text: "Vuelo demorado: retirás hasta las 23:59 sin cargo" });
+    items.push({ icon: Clock, text: "Vuelo demorado: tenés 4 h de tolerancia sin cargo" });
   }
   return (
     <ul className="flex flex-wrap gap-1.5" aria-label="Por qué reservar con nosotros">
