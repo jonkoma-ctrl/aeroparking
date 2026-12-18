@@ -128,19 +128,28 @@ export type ValidationResult =
   | { ok: true }
   | { ok: false; field: string; message: string };
 
+/** Horas de gracia después de cada bloque de 24 h antes de cobrar otra estadía. */
+export const TOLERANCIA_HORAS = 4;
+
 /**
- * Días a cobrar = días calendario entre la fecha de ingreso y la de retiro
- * (mínimo 1). La hora no cuenta: el día de retiro está cubierto hasta las
- * 23:59 (regla de Border's, Isabel, 16-nov-2026). Ej.: 19 08:00 → 22 08:01 = 3.
+ * Estadías a cobrar = bloques de 24 h desde la hora de ingreso, con 4 h de
+ * tolerancia: pasadas las 24 h + 4 h se cobra otra estadía entera (mínimo 1).
+ * Regla de Border's (mail de estacionamiento@, 18-dic-2026), reemplaza la de
+ * días calendario del 16-nov.
+ *   25 08:00 → 26 12:00 (28 h)    = 1
+ *   25 08:00 → 26 13:00 (29 h)    = 2
+ *   25 08:00 → 26 16:00 (32 h)    = 2
+ *   25 08:00 → 27 12:00 (52 h)    = 2
+ *   25 08:00 → 27 12:01           = 3
  *
- * Las fechas se arman como `${fecha}T${hora}` sin zona horaria, así que se
- * leen con los getters locales del mismo entorno que las parseó: eso devuelve
- * la fecha que eligió el cliente, en el server (UTC) y en el navegador.
+ * Las dos fechas se arman igual (`${fecha}T${hora}` en el mismo entorno), así
+ * que la diferencia en milisegundos es la real. Argentina no tiene horario de
+ * verano, así que un día son siempre 24 h.
  */
 export function calculateDays(ingreso: Date, retiro: Date): number {
-  const a = Date.UTC(ingreso.getFullYear(), ingreso.getMonth(), ingreso.getDate());
-  const b = Date.UTC(retiro.getFullYear(), retiro.getMonth(), retiro.getDate());
-  return Math.max(1, Math.round((b - a) / (1000 * 60 * 60 * 24)));
+  const minutos = Math.round((retiro.getTime() - ingreso.getTime()) / 60000);
+  const excedente = minutos - TOLERANCIA_HORAS * 60;
+  return Math.max(1, Math.ceil(excedente / (24 * 60)));
 }
 
 export interface StayBreakdown {
@@ -208,7 +217,7 @@ export function calculateQuote(input: QuoteInput, rule: PricingRule): QuoteResul
     discountPct = 0;
     discountAmount = 0;
   } else {
-    // Modelo lineal: días calendario × precio (el día no se fracciona),
+    // Modelo lineal: estadías × precio (la estadía no se fracciona),
     // la misma cuenta con la que se cobra (lib/reservation-total.ts).
     subtotal = Math.round(days * rule.pricePerDay);
     discountPct = pickDiscount(days, rule.durationDiscounts);

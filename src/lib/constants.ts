@@ -58,7 +58,7 @@ export const FAQ_ITEMS = [
   {
     question: "¿Qué pasa si mi vuelo de regreso se retrasa?",
     answer:
-      "Avisanos por WhatsApp al 11 3160 6994 cuando aterrices y coordinamos el horario real de tu llegada. Tu reserva cubre el día de retiro hasta las 23:59: si por la demora retirás el auto después de la medianoche, se cobra una estadía extra.",
+      "Avisanos por WhatsApp al 11 3160 6994 cuando aterrices y coordinamos el horario real de tu llegada. Cada estadía son 24 horas desde la hora en que dejaste el auto, y tenés 4 horas de tolerancia. Si por la demora lo retirás más de 4 horas después de ese horario, se cobra una estadía extra.",
   },
   {
     question: "¿Atienden camionetas, SUVs o vehículos grandes?",
