@@ -228,7 +228,7 @@ function arrivalInstructions(destination?: string): string {
       <ul style="margin:0;padding-left:20px;color:#374151;font-size:14px;line-height:1.8">
         <li>Tu reserva ya está paga: no tenés que abonar nada al llegar</li>
         <li>Si cancelás hasta 24 h antes del ingreso, te devolvemos el 100 %</li>
-        <li>Cada estadía son 24 h desde la hora de ingreso, con 4 h de tolerancia; si retirás después, se cobra una estadía extra</li>
+        <li>${destination === "puerto" ? "Hasta 4 días: cada estadía son 24 h desde la hora de ingreso, con 4 h de tolerancia. Desde el día 5 se cuenta por día y el de retiro está cubierto hasta las 23:59. Si retirás después, se cobra una estadía extra" : "Cada estadía son 24 h desde la hora de ingreso, con 4 h de tolerancia; si retirás después, se cobra una estadía extra"}</li>
         <li>Si tu vuelo se retrasa, avisanos por WhatsApp al aterrizar</li>
       </ul>
     </div>

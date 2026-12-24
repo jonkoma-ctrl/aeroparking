@@ -152,6 +152,34 @@ export function calculateDays(ingreso: Date, retiro: Date): number {
   return Math.max(1, Math.ceil(excedente / (24 * 60)));
 }
 
+/** Última estadía de cruceros que se cuenta con las 4 h de tolerancia. */
+export const CRUCEROS_DIAS_CON_TOLERANCIA = 4;
+
+/**
+ * Cruceros (mail de Isabel, Border's, 22-dic-2026): los días 1 a 4 van igual
+ * que Aeroparque (24 h + 4 h de tolerancia). Desde el día 5 se cobra por día
+ * de calendario, sin importar la hora: el día de retiro cubre hasta las 23:59.
+ *   24 08:00 → 28 12:00 = 4
+ *   24 08:00 → 28 12:01 = 5
+ *   24 08:00 → 30 22:00 = 6 (ejemplo del mail)
+ *   24 08:00 → 31 00:00 = 7
+ * El mínimo de 5 evita que pasarse del día 4 sin cambiar de fecha salga gratis.
+ */
+export function calculateCruiseDays(ingreso: Date, retiro: Date): number {
+  const estadias = calculateDays(ingreso, retiro);
+  if (estadias <= CRUCEROS_DIAS_CON_TOLERANCIA) return estadias;
+  const a = Date.UTC(ingreso.getFullYear(), ingreso.getMonth(), ingreso.getDate());
+  const b = Date.UTC(retiro.getFullYear(), retiro.getMonth(), retiro.getDate());
+  return Math.max(CRUCEROS_DIAS_CON_TOLERANCIA + 1, Math.round((b - a) / (24 * 60 * 60 * 1000)));
+}
+
+/** Estadías a cobrar según el destino: cruceros tiene su propia regla. */
+export function daysToCharge(destination: string, ingreso: Date, retiro: Date): number {
+  return destination === "puerto"
+    ? calculateCruiseDays(ingreso, retiro)
+    : calculateDays(ingreso, retiro);
+}
+
 export interface StayBreakdown {
   fullStays: number;        // estadías completas (24h)
   halfStays: number;        // medias estadías (12h)
@@ -201,7 +229,7 @@ export function pickDiscount(days: number, discounts: DurationDiscount[] | null 
 }
 
 export function calculateQuote(input: QuoteInput, rule: PricingRule): QuoteResult {
-  const days = calculateDays(input.ingreso, input.retiro);
+  const days = daysToCharge(input.destino, input.ingreso, input.retiro);
   const hasTable = Array.isArray(rule.priceTable) && rule.priceTable.length > 0;
 
   let subtotal: number;
@@ -264,7 +292,7 @@ export function recommendCheapestService(
   input: Omit<QuoteInput, "serviceType">,
   rules: PricingRule[]
 ): RecommendationResult | null {
-  const days = calculateDays(input.ingreso, input.retiro);
+  const days = daysToCharge(input.destino, input.ingreso, input.retiro);
   const candidates = getCandidateServices(input.destino);
   const applicable = rules
     .filter((r) => candidates.includes(r.serviceType))
